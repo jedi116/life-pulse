@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "LifePulse",
+    "slug": "life-pulse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "lifepulse",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifepulse.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "package": "com.lifepulse.app"
+    },
+    "plugins": [
+      "expo-document-picker",
+      "expo-notifications",
+      "expo-image-picker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "lifepulse-placeholder-project-id"
+      }
+    }
+  }
+}
+
