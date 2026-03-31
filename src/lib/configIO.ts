@@ -1,8 +1,5 @@
-import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system/legacy";
-import * as Sharing from "expo-sharing";
-
 import { importFileSchema } from "./validation";
+import { pickImportConfig, shareJsonPayload } from "../services/platformIO";
 import type { ImportFile, ModuleConfig } from "../types";
 
 function sanitizeFileName(name: string) {
@@ -39,33 +36,15 @@ export function serializeModuleBundle(modules: ModuleConfig[]): ImportFile {
 export async function exportModuleConfig(module: ModuleConfig) {
   const payload = JSON.stringify(serializeModuleConfig(module), null, 2);
   const fileName = `${sanitizeFileName(module.name)}.lifepulse.json`;
-  const fileUri = `${FileSystem.cacheDirectory ?? FileSystem.documentDirectory}${fileName}`;
-  await FileSystem.writeAsStringAsync(fileUri, payload, { encoding: FileSystem.EncodingType.UTF8 });
-  await Sharing.shareAsync(fileUri);
+  await shareJsonPayload("module", fileName, payload);
 }
 
 export async function exportAllModules(modules: ModuleConfig[]) {
   const payload = JSON.stringify(serializeModuleBundle(modules), null, 2);
-  const fileUri = `${FileSystem.cacheDirectory ?? FileSystem.documentDirectory}lifepulse_all_modules.json`;
-  await FileSystem.writeAsStringAsync(fileUri, payload, { encoding: FileSystem.EncodingType.UTF8 });
-  await Sharing.shareAsync(fileUri);
+  await shareJsonPayload("bundle", "lifepulse_all_modules.json", payload);
 }
 
 export async function importConfigFile() {
-  const result = await DocumentPicker.getDocumentAsync({
-    type: "application/json",
-    multiple: false,
-    copyToCacheDirectory: true
-  });
-
-  if (result.canceled || !result.assets[0]) {
-    return null;
-  }
-
-  const file = result.assets[0];
-  const content = await FileSystem.readAsStringAsync(file.uri, {
-    encoding: FileSystem.EncodingType.UTF8
-  });
-
-  return importFileSchema.parse(JSON.parse(content));
+  const payload = await pickImportConfig();
+  return payload ? importFileSchema.parse(payload) : null;
 }

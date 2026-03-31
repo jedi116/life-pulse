@@ -1,7 +1,10 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { typography } from "../../lib/typography";
+import { PulseRefreshIndicator } from "./PulseRefreshIndicator";
 
 interface ScreenShellProps {
   title?: string;
@@ -10,20 +13,56 @@ interface ScreenShellProps {
   footer?: React.ReactNode;
   scroll?: boolean;
   contentStyle?: ViewStyle;
+  testID?: string;
+  refreshing?: boolean;
+  onRefresh?: () => Promise<void> | void;
+  refreshLabel?: string;
 }
 
-export function ScreenShell({ title, subtitle, children, footer, scroll = true, contentStyle }: ScreenShellProps) {
+export function ScreenShell({
+  title,
+  subtitle,
+  children,
+  footer,
+  scroll = true,
+  contentStyle,
+  testID,
+  refreshing = false,
+  onRefresh,
+  refreshLabel
+}: ScreenShellProps) {
   const palette = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isCompactScreen = width < 390 || height < 780;
+  const horizontalPadding = isCompactScreen ? 16 : 20;
+  const verticalPadding = isCompactScreen ? 16 : 20;
+  const contentGap = isCompactScreen ? 14 : 16;
+  const safeTopPadding = insets.top + verticalPadding;
+  const safeBottomPadding = Math.max(insets.bottom, 12) + verticalPadding;
+
   if (!scroll) {
     return (
-      <View style={[styles.container, { backgroundColor: palette.background }]}>
-        <View style={[styles.content, contentStyle]}>
+      <View testID={testID} style={[styles.container, { backgroundColor: palette.background }]}>
+        <View
+          style={[
+            styles.content,
+            {
+              paddingTop: safeTopPadding,
+              paddingBottom: safeBottomPadding,
+              paddingHorizontal: horizontalPadding,
+              gap: contentGap
+            },
+            contentStyle
+          ]}
+        >
           {title ? (
             <View style={styles.header}>
               <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
               {subtitle ? <Text style={[styles.subtitle, { color: palette.textMuted }]}>{subtitle}</Text> : null}
             </View>
           ) : null}
+          <PulseRefreshIndicator visible={refreshing} label={refreshLabel} />
           {children}
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
@@ -33,8 +72,35 @@ export function ScreenShell({ title, subtitle, children, footer, scroll = true, 
 
   return (
     <ScrollView
+      testID={testID}
       style={[styles.container, { backgroundColor: palette.background }]}
-      contentContainerStyle={[styles.content, contentStyle]}
+      contentContainerStyle={[
+        styles.content,
+        styles.scrollContent,
+        {
+          paddingTop: safeTopPadding,
+          paddingBottom: safeBottomPadding + 12,
+          paddingHorizontal: horizontalPadding,
+          gap: contentGap
+        },
+        contentStyle
+      ]}
+      contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onRefresh()}
+            tintColor={palette.primary}
+            colors={[palette.primary]}
+            progressBackgroundColor={palette.background}
+          />
+        ) : undefined
+      }
     >
       {title ? (
         <View style={styles.header}>
@@ -42,6 +108,7 @@ export function ScreenShell({ title, subtitle, children, footer, scroll = true, 
           {subtitle ? <Text style={[styles.subtitle, { color: palette.textMuted }]}>{subtitle}</Text> : null}
         </View>
       ) : null}
+      <PulseRefreshIndicator visible={refreshing} label={refreshLabel} />
       {children}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </ScrollView>
@@ -56,17 +123,21 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 16
   },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 32
+  },
   header: {
     gap: 4,
     marginBottom: 4
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800"
+    ...typography.screenTitle,
+    flexShrink: 1
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 22
+    ...typography.screenSubtitle,
+    flexShrink: 1
   },
   footer: {
     marginTop: 12

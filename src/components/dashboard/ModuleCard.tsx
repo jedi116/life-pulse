@@ -1,12 +1,17 @@
 import React from "react";
 import { ChevronRight } from "@tamagui/lucide-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { usePressScale } from "../../hooks/usePressScale";
+import { getModuleAccentColor, getModuleTintColor } from "../../lib/theme";
+import { typography } from "../../lib/typography";
+import { triggerImpactHaptic } from "../../services/haptics";
+import { testIds } from "../../lib/testIds";
 import type { DashboardModuleData } from "../../types";
-import { ProgressBar } from "../common/ProgressBar";
 import { ProgressRing } from "../common/ProgressRing";
 import { ChoiceChip } from "../common/ChoiceChip";
+import { GoalSegments } from "./GoalSegments";
 import { StreakBadge } from "./StreakBadge";
 
 interface ModuleCardProps {
@@ -18,68 +23,87 @@ interface ModuleCardProps {
 
 export function ModuleCard({ data, onPress, onLogPress, onQuickLog }: ModuleCardProps) {
   const palette = useAppTheme();
+  const { scaleStyle, onPressIn, onPressOut } = usePressScale(0.985);
+  const accentColor = getModuleAccentColor(data.module.name, palette, data.module.color);
+  const cardTint = getModuleTintColor(data.module.name, palette, data.module.color);
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.card,
-        {
-          backgroundColor: palette.card,
-          borderColor: palette.border
-        }
-      ]}
-    >
-      <View style={[styles.accent, { backgroundColor: data.module.color }]} />
-      <View style={styles.content}>
-        <View style={styles.topRow}>
-          <View style={styles.header}>
-            <Text style={styles.icon}>{data.module.icon}</Text>
-            <View style={styles.titleWrap}>
-              <Text style={[styles.title, { color: palette.text }]}>{data.module.name}</Text>
-              <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-                {data.goalsMetCount}/{data.goalsTotalCount || 0} goals met
-              </Text>
+    <Animated.View style={scaleStyle}>
+      <Pressable
+        testID={testIds.dashboard.moduleCard(data.module)}
+        onPress={() => {
+          void triggerImpactHaptic("light");
+          onPress();
+        }}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={[
+          styles.card,
+          {
+            backgroundColor: cardTint,
+            borderColor: palette.border
+          }
+        ]}
+      >
+        <View style={[styles.accent, { backgroundColor: accentColor }]} />
+        <View style={styles.content}>
+          <View style={styles.topRow}>
+            <View style={styles.header}>
+              <Text style={styles.icon}>{data.module.icon}</Text>
+              <View style={styles.titleWrap}>
+                <Text style={[styles.title, { color: palette.text }]}>{data.module.name}</Text>
+                <Text style={[styles.subtitle, { color: palette.textMuted }]}>
+                  {data.goalsMetCount} of {data.goalsTotalCount || 0} goals in motion
+                </Text>
+              </View>
             </View>
+            <ProgressRing value={data.score} color={accentColor} size={72} strokeWidth={8} />
           </View>
-          <ProgressRing value={data.score} color={data.module.color} size={72} strokeWidth={8} />
-        </View>
 
-        <View style={styles.meta}>
-          <StreakBadge streak={data.streak.currentStreak} />
-          <Text style={[styles.requiredText, { color: palette.textMuted }]}>
-            {data.requiredRemaining > 0 ? `${data.requiredRemaining} required field${data.requiredRemaining > 1 ? "s" : ""} left` : "Fully logged"}
-          </Text>
-        </View>
-
-        <ProgressBar value={data.goalsTotalCount > 0 ? (data.goalsMetCount / data.goalsTotalCount) * 100 : 100} color={data.module.color} />
-
-        {data.quickLogFields.length > 0 ? (
-          <View style={styles.quickRow}>
-            {data.quickLogFields.map((field) => (
-              <ChoiceChip
-                key={field.id}
-                label={field.label}
-                selected={Boolean(data.entry?.values.find((item) => item.fieldId === field.id)?.value)}
-                onPress={() =>
-                  onQuickLog(
-                    field.id,
-                    !Boolean(data.entry?.values.find((item) => item.fieldId === field.id)?.value)
-                  )
-                }
-              />
-            ))}
+          <View style={styles.meta}>
+            <StreakBadge streak={data.streak.currentStreak} />
+            <Text style={[styles.requiredText, { color: palette.textMuted }]}>
+              {data.requiredRemaining > 0 ? `${data.requiredRemaining} required field${data.requiredRemaining > 1 ? "s" : ""} left` : "Fully logged"}
+            </Text>
           </View>
-        ) : null}
 
-        <View style={styles.actions}>
-          <Pressable onPress={onLogPress} style={[styles.logButton, { backgroundColor: palette.primary }]}>
-            <Text style={styles.logLabel}>Log</Text>
-          </Pressable>
-          <ChevronRight color={palette.textMuted} size={18} />
+          <GoalSegments breakdown={data.goalBreakdown} />
+
+          {data.quickLogFields.length > 0 ? (
+            <View style={styles.quickRow}>
+              {data.quickLogFields.map((field) => (
+                <ChoiceChip
+                  key={field.id}
+                  label={field.label}
+                  testID={testIds.dashboard.moduleQuickLog(data.module, field.id)}
+                  selected={Boolean(data.entry?.values.find((item) => item.fieldId === field.id)?.value)}
+                  onPress={() =>
+                    onQuickLog(
+                      field.id,
+                      !Boolean(data.entry?.values.find((item) => item.fieldId === field.id)?.value)
+                    )
+                  }
+                />
+              ))}
+            </View>
+          ) : null}
+
+          <View style={styles.actions}>
+            <Pressable
+              testID={testIds.dashboard.moduleLogButton(data.module)}
+              onPress={() => {
+                void triggerImpactHaptic("light");
+                onLogPress();
+              }}
+              style={[styles.logButton, { backgroundColor: accentColor }]}
+            >
+              <Text style={[styles.logLabel, { color: palette.textInverse }]}>Log</Text>
+            </Pressable>
+            <ChevronRight color={palette.textMuted} size={18} />
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -116,11 +140,10 @@ const styles = StyleSheet.create({
     gap: 4
   },
   title: {
-    fontSize: 18,
-    fontWeight: "800"
+    ...typography.cardTitle
   },
   subtitle: {
-    fontSize: 13
+    ...typography.secondary
   },
   meta: {
     flexDirection: "row",
@@ -131,8 +154,7 @@ const styles = StyleSheet.create({
   requiredText: {
     flex: 1,
     textAlign: "right",
-    fontSize: 12,
-    fontWeight: "600"
+    ...typography.caption
   },
   quickRow: {
     flexDirection: "row",
@@ -150,9 +172,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10
   },
   logLabel: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "800"
+    ...typography.button
   }
 });
-

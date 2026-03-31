@@ -3,33 +3,48 @@
     "name": "LifePulse",
     "slug": "life-pulse",
     "version": "1.0.0",
+    "icon": "./assets/lifepulse-appicon-warm-paper.png",
     "orientation": "portrait",
     "scheme": "lifepulse",
     "userInterfaceStyle": "automatic",
     "splash": {
+      "image": "./assets/lifepulse-appicon-warm-paper.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F172A"
+      "backgroundColor": "#FAF7F2",
+      "dark": {
+        "image": "./assets/lifepulse-appicon-warm-espresso.png",
+        "backgroundColor": "#1C1410"
+      }
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.lifepulse.app"
+      "bundleIdentifier": "com.yididiabelay.lifepulse",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0F172A"
       },
-      "package": "com.lifepulse.app"
+      "package": "com.lifepulse.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-document-picker",
       "expo-notifications",
-      "expo-image-picker"
+      "expo-image-picker",
+      "expo-font",
+      "@clerk/expo",
+      "expo-secure-store"
     ],
     "extra": {
       "eas": {
-        "projectId": "lifepulse-placeholder-project-id"
+        "projectId": "9392fb2b-ca93-4d3a-bb84-f038af8c49f4"
       }
-    }
+    },
+    "owner": "jedi116"
   }
 }
-

@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -14,9 +14,59 @@ import type { RootStackParamList } from "../types/navigation";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  const { isReady, isAuthenticated } = useAuth();
+  const { isReady, isAuthenticated, blockingError, signOut } = useAuth();
   const palette = useAppTheme();
   useConnectivity();
+
+  if (blockingError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: palette.background,
+          padding: 24,
+          gap: 16
+        }}
+      >
+        <Text
+          style={{
+            color: palette.text,
+            fontSize: 24,
+            fontWeight: "800",
+            textAlign: "center"
+          }}
+        >
+          Auth setup is incomplete
+        </Text>
+        <Text
+          style={{
+            color: palette.textMuted,
+            fontSize: 15,
+            lineHeight: 22,
+            textAlign: "center",
+            maxWidth: 420
+          }}
+        >
+          {blockingError}
+        </Text>
+        <Pressable
+          onPress={() => {
+            void signOut();
+          }}
+          style={{
+            backgroundColor: palette.primary,
+            paddingHorizontal: 18,
+            paddingVertical: 12,
+            borderRadius: 16
+          }}
+        >
+          <Text style={{ color: palette.textInverse, fontSize: 15, fontWeight: "700" }}>Sign out and retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   if (!isReady) {
     return (
@@ -33,7 +83,7 @@ export function RootNavigator() {
     );
   }
 
-  const theme = palette.background === "#020617"
+  const theme = palette.isDark
     ? {
         ...DarkTheme,
         colors: {

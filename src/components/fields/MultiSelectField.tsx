@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 
 import { ChoiceChip } from "../common/ChoiceChip";
+import { makeTestId, slugifyTestSegment } from "../../lib/testIds";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -10,13 +11,14 @@ interface MultiSelectFieldProps {
   value: string[] | undefined;
   onChange: (value: string[]) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function MultiSelectField({ field, value, onChange, disabled }: MultiSelectFieldProps) {
+export function MultiSelectField({ field, value, onChange, disabled, testIDBase }: MultiSelectFieldProps) {
   const current = value ?? [];
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <View style={styles.options}>
         {(field.options ?? []).map((option) => {
           const selected = current.includes(option);
@@ -24,6 +26,7 @@ export function MultiSelectField({ field, value, onChange, disabled }: MultiSele
             <ChoiceChip
               key={option}
               label={option}
+              testID={testIDBase ? makeTestId(testIDBase, "option", slugifyTestSegment(option)) : undefined}
               selected={selected}
               onPress={() => {
                 if (disabled) {
@@ -47,4 +50,3 @@ const styles = StyleSheet.create({
     gap: 10
   }
 });
-

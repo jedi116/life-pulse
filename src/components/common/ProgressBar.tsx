@@ -13,7 +13,7 @@ export function ProgressBar({ value, color, height = 10 }: ProgressBarProps) {
   const palette = useAppTheme();
 
   return (
-    <View style={[styles.track, { backgroundColor: palette.badge, height }]}>
+    <View style={[styles.track, { backgroundColor: palette.scoreRingTrack, height }]}>
       <View
         style={[
           styles.fill,
@@ -37,4 +37,3 @@ const styles = StyleSheet.create({
     borderRadius: 999
   }
 });
-

@@ -5,7 +5,9 @@ export const APP_NAME = "LifePulse";
 export const STORAGE_KEYS = {
   appState: "lifepulse_app_state",
   offlineQueue: "lifepulse_offline_queue",
-  dashboardCache: "lifepulse_cache_dashboard"
+  dashboardCache: "lifepulse_cache_dashboard",
+  streakCelebrations: "lifepulse_streak_celebrations",
+  authOnboardingSeen: "lifepulse_auth_onboarding_seen"
 } as const;
 
 export const SCORE_COLORS = {
@@ -17,21 +19,23 @@ export const SCORE_COLORS = {
 } as const;
 
 export const MODULE_COLOR_PALETTE = [
-  "#4CAF50",
-  "#2196F3",
-  "#9C27B0",
-  "#FF9800",
-  "#EF4444",
-  "#14B8A6",
-  "#6366F1",
-  "#EC4899"
+  "#5B8A6A",
+  "#5878A5",
+  "#9B6EB5",
+  "#D49568",
+  "#C75450",
+  "#7AADCF",
+  "#C4A0D4",
+  "#E8A87C"
 ];
 
 export const DEFAULT_USER_SETTINGS: UserSettings = {
   defaultView: "daily",
   weekStartDay: 1,
   notificationsEnabled: true,
-  theme: "system",
+  themeMode: "system",
+  themeStyle: "warm",
+  nudgeStartHour: 18,
   strictMode: true,
   streakThreshold: 80
 };
@@ -80,4 +84,3 @@ export const PERIOD_OPTIONS = [
   { label: "3 Months", value: "quarter" },
   { label: "Year", value: "year" }
 ] as const;
-

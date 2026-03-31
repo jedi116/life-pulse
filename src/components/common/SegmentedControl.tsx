@@ -2,14 +2,18 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { typography } from "../../lib/typography";
+import { makeTestId, slugifyTestSegment } from "../../lib/testIds";
+import { triggerSelectionHaptic } from "../../services/haptics";
 
 interface SegmentedControlProps<T extends string | number> {
   options: ReadonlyArray<{ label: string; value: T }>;
   value: T;
   onChange: (value: T) => void;
+  testIDPrefix?: string;
 }
 
-export function SegmentedControl<T extends string | number>({ options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string | number>({ options, value, onChange, testIDPrefix }: SegmentedControlProps<T>) {
   const palette = useAppTheme();
 
   return (
@@ -19,11 +23,15 @@ export function SegmentedControl<T extends string | number>({ options, value, on
         return (
           <Pressable
             key={option.value}
-            onPress={() => onChange(option.value)}
+            testID={testIDPrefix ? makeTestId(testIDPrefix, slugifyTestSegment(option.value)) : undefined}
+            onPress={() => {
+              void triggerSelectionHaptic();
+              onChange(option.value);
+            }}
             style={[
               styles.option,
               {
-                backgroundColor: active ? palette.card : "transparent"
+                backgroundColor: active ? palette.surface : "transparent"
               }
             ]}
           >
@@ -56,10 +64,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
-    alignItems: "center"
+    alignItems: "center",
+    justifyContent: "center"
   },
   label: {
-    fontSize: 14,
-    fontWeight: "700"
+    ...typography.secondaryStrong
   }
 });

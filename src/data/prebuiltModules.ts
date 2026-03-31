@@ -4,7 +4,7 @@ export const prebuiltModules: ModuleDefinition[] = [
   {
     name: "Fitness & Body",
     icon: "💪",
-    color: "#4CAF50",
+    color: "#5B8A6A",
     weight: 8,
     description: "Track workouts, steps, nutrition, and body metrics",
     fields: [
@@ -94,7 +94,7 @@ export const prebuiltModules: ModuleDefinition[] = [
   {
     name: "Knowledge & Skills",
     icon: "📚",
-    color: "#2196F3",
+    color: "#5878A5",
     weight: 7,
     description: "Track learning hours, study topics, and skill development",
     fields: [
@@ -152,7 +152,7 @@ export const prebuiltModules: ModuleDefinition[] = [
   {
     name: "Spiritual Life",
     icon: "🙏",
-    color: "#9C27B0",
+    color: "#9B6EB5",
     weight: 9,
     description: "Track prayer, Bible study, and your walk with God",
     fields: [
@@ -228,4 +228,3 @@ export const prebuiltModules: ModuleDefinition[] = [
     ]
   }
 ];
-

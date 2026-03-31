@@ -3,24 +3,44 @@ import { AlertCircle } from "@tamagui/lucide-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { typography } from "../../lib/typography";
+import { testIds } from "../../lib/testIds";
 import type { ModuleConfig } from "../../types";
 
 interface IncompleteBannerProps {
-  module: ModuleConfig;
+  count: number;
+  module?: ModuleConfig;
+  title?: string;
+  subtitle?: string;
   onPress: () => void;
 }
 
-export function IncompleteBanner({ module, onPress }: IncompleteBannerProps) {
+export function IncompleteBanner({ count, module, title, subtitle, onPress }: IncompleteBannerProps) {
   const palette = useAppTheme();
+  const resolvedTitle = title ?? ((count === 1 && module)
+    ? `${module.name} still needs logging`
+    : `${count} modules need logging`);
+  const resolvedSubtitle = subtitle ?? "Tap to jump into today&apos;s log.";
 
   return (
-    <Pressable onPress={onPress} style={[styles.banner, { backgroundColor: palette.warning }]}>
-      <View style={styles.iconWrap}>
-        <AlertCircle color="#FFFFFF" size={18} />
+    <Pressable
+      testID={module ? testIds.dashboard.incompleteBanner(module) : undefined}
+      onPress={onPress}
+      style={[
+        styles.banner,
+        {
+          backgroundColor: palette.secondarySubtle,
+          borderColor: palette.border,
+          borderLeftColor: palette.secondary
+        }
+      ]}
+    >
+      <View style={[styles.iconWrap, { backgroundColor: palette.secondarySubtle }]}>
+        <AlertCircle color={palette.secondaryText} size={16} />
       </View>
       <View style={styles.content}>
-        <Text style={styles.title}>You haven&apos;t fully logged {module.name} today.</Text>
-        <Text style={styles.subtitle}>Tap to finish the required fields.</Text>
+        <Text style={[styles.title, { color: palette.secondaryText }]}>{resolvedTitle}</Text>
+        <Text style={[styles.subtitle, { color: palette.textMuted }]}>{resolvedSubtitle}</Text>
       </View>
     </Pressable>
   );
@@ -28,27 +48,30 @@ export function IncompleteBanner({ module, onPress }: IncompleteBannerProps) {
 
 const styles = StyleSheet.create({
   banner: {
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderLeftWidth: 3,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: "row",
+    alignItems: "center",
     gap: 12
   },
   iconWrap: {
-    paddingTop: 2
+    width: 28,
+    height: 28,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center"
   },
   content: {
     flex: 1,
-    gap: 4
+    gap: 2
   },
   title: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "800"
+    ...typography.bodyStrong
   },
   subtitle: {
-    color: "#FFFBEB",
-    fontSize: 13,
-    lineHeight: 18
+    ...typography.caption
   }
 });
-

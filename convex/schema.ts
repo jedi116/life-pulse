@@ -1,30 +1,15 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-const fieldTypeValidator = v.union(
-  v.literal("number"),
-  v.literal("duration"),
-  v.literal("boolean"),
-  v.literal("rating"),
-  v.literal("text"),
-  v.literal("counter"),
-  v.literal("checklist"),
-  v.literal("select"),
-  v.literal("multi_select"),
-  v.literal("time_of_day"),
-  v.literal("photo"),
-  v.literal("percentage")
-);
-
-const goalOperatorValidator = v.union(
-  v.literal("gte"),
-  v.literal("lte"),
-  v.literal("eq"),
-  v.literal("truthy"),
-  v.literal("between")
-);
-
-const cadenceValidator = v.union(v.literal("daily"), v.literal("weekly"));
+import {
+  cadenceValidator,
+  moduleFieldValidator,
+  moduleGoalValidator,
+  reminderValidator,
+  themeModeValidator,
+  themeStyleValidator,
+  userSettingsValidator
+} from "./helpers/validators";
 
 export default defineSchema({
   users: defineTable({
@@ -33,13 +18,7 @@ export default defineSchema({
     email: v.string(),
     timezone: v.string(),
     createdAt: v.string(),
-    settings: v.object({
-      defaultView: cadenceValidator,
-      weekStartDay: v.number(),
-      notificationsEnabled: v.boolean(),
-      theme: v.union(v.literal("light"), v.literal("dark"), v.literal("system")),
-      strictMode: v.boolean()
-    })
+    settings: userSettingsValidator
   }).index("by_clerk_id", ["clerkId"]),
 
   modules: defineTable({
@@ -54,39 +33,9 @@ export default defineSchema({
     sortOrder: v.number(),
     createdAt: v.string(),
     updatedAt: v.string(),
-    fields: v.array(
-      v.object({
-        id: v.string(),
-        label: v.string(),
-        type: fieldTypeValidator,
-        unit: v.optional(v.string()),
-        options: v.optional(v.array(v.string())),
-        ratingMax: v.optional(v.number()),
-        placeholder: v.optional(v.string()),
-        required: v.boolean(),
-        sortOrder: v.number()
-      })
-    ),
-    goals: v.array(
-      v.object({
-        id: v.string(),
-        fieldId: v.string(),
-        cadence: cadenceValidator,
-        operator: goalOperatorValidator,
-        target: v.float64(),
-        targetMax: v.optional(v.float64()),
-        label: v.optional(v.string())
-      })
-    ),
-    reminders: v.array(
-      v.object({
-        id: v.string(),
-        time: v.string(),
-        days: v.array(v.number()),
-        message: v.string(),
-        enabled: v.boolean()
-      })
-    )
+    fields: v.array(moduleFieldValidator),
+    goals: v.array(moduleGoalValidator),
+    reminders: v.array(reminderValidator)
   })
     .index("by_user", ["userId"])
     .index("by_user_active", ["userId", "isActive"]),
@@ -155,4 +104,3 @@ export default defineSchema({
     source: v.union(v.literal("online"), v.literal("offline_sync"))
   }).index("by_user", ["userId"])
 });
-

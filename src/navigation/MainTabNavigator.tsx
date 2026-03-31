@@ -1,8 +1,10 @@
 import React from "react";
 import { Home, PlusCircle, Settings, TrendingUp } from "@tamagui/lucide-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "../hooks/useAppTheme";
+import { testIds } from "../lib/testIds";
 import { DashboardStack } from "./DashboardStack";
 import { LogStack } from "./LogStack";
 import { TrendsStack } from "./TrendsStack";
@@ -13,20 +15,30 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabNavigator() {
   const palette = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
 
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          backgroundColor: palette.card,
+          backgroundColor: palette.tabBarBg,
           borderTopColor: palette.border,
-          height: 72,
+          borderTopWidth: 0.5,
+          height: 60 + bottomInset,
           paddingTop: 8,
-          paddingBottom: 8
+          paddingBottom: bottomInset
         },
-        tabBarActiveTintColor: palette.primary,
-        tabBarInactiveTintColor: palette.textMuted
+        tabBarItemStyle: {
+          marginHorizontal: 8,
+          borderRadius: 999
+        },
+        tabBarActiveTintColor: palette.tabActive,
+        tabBarInactiveTintColor: palette.tabInactive,
+        tabBarActiveBackgroundColor: palette.primarySubtle
       }}
     >
       <Tab.Screen
@@ -34,7 +46,8 @@ export function MainTabNavigator() {
         component={DashboardStack}
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => <Home color={color} size={size} />
+          tabBarButtonTestID: testIds.tabs.dashboard,
+          tabBarIcon: ({ color }) => <Home color={color} size={22} />
         }}
       />
       <Tab.Screen
@@ -42,7 +55,8 @@ export function MainTabNavigator() {
         component={LogStack}
         options={{
           title: "Log",
-          tabBarIcon: ({ color, size }) => <PlusCircle color={color} size={size} />
+          tabBarButtonTestID: testIds.tabs.log,
+          tabBarIcon: ({ color }) => <PlusCircle color={color} size={24} />
         }}
       />
       <Tab.Screen
@@ -50,7 +64,8 @@ export function MainTabNavigator() {
         component={TrendsStack}
         options={{
           title: "Trends",
-          tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} />
+          tabBarButtonTestID: testIds.tabs.trends,
+          tabBarIcon: ({ color }) => <TrendingUp color={color} size={22} />
         }}
       />
       <Tab.Screen
@@ -58,10 +73,10 @@ export function MainTabNavigator() {
         component={SettingsStack}
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />
+          tabBarButtonTestID: testIds.tabs.settings,
+          tabBarIcon: ({ color }) => <Settings color={color} size={22} />
         }}
       />
     </Tab.Navigator>
   );
 }
-

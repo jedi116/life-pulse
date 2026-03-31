@@ -5,6 +5,7 @@ export function useAuth() {
     user,
     isReady,
     isAuthenticated,
+    blockingError,
     signIn,
     signUp,
     signOut,
@@ -15,10 +16,10 @@ export function useAuth() {
     user,
     isReady,
     isAuthenticated,
+    blockingError,
     signIn,
     signUp,
     signOut,
     updateProfile
   };
 }
-

@@ -16,7 +16,7 @@ interface ModuleBuilderContextValue {
   removeGoal: (goalId: string) => void;
   addOrUpdateReminder: (reminder: ReminderConfig) => void;
   removeReminder: (reminderId: string) => void;
-  saveDraft: () => void;
+  saveDraft: () => Promise<void>;
 }
 
 function createBlankDraft(): ModuleDraft {
@@ -47,7 +47,7 @@ const ModuleBuilderContext = createContext<ModuleBuilderContextValue>({
   removeGoal: () => undefined,
   addOrUpdateReminder: () => undefined,
   removeReminder: () => undefined,
-  saveDraft: () => undefined
+  saveDraft: async () => undefined
 });
 
 export function ModuleBuilderProvider({ children }: React.PropsWithChildren) {
@@ -68,7 +68,6 @@ export function ModuleBuilderProvider({ children }: React.PropsWithChildren) {
 
     setEditingModuleId(moduleId);
     setDraft({
-      id: module.id,
       name: module.name,
       icon: module.icon,
       color: module.color,
@@ -140,13 +139,13 @@ export function ModuleBuilderProvider({ children }: React.PropsWithChildren) {
     }));
   }, []);
 
-  const saveDraft = useCallback(() => {
+  const saveDraft = useCallback(async () => {
     if (editingModuleId) {
-      updateModule(editingModuleId, draft);
+      await updateModule(editingModuleId, draft);
       return;
     }
 
-    createModule(draft);
+    await createModule(draft);
   }, [createModule, draft, editingModuleId, updateModule]);
 
   const value = useMemo(() => ({

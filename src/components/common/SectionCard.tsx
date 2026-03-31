@@ -6,28 +6,30 @@ import { useAppTheme } from "../../hooks/useAppTheme";
 interface SectionCardProps {
   children: React.ReactNode;
   style?: ViewStyle;
+  testID?: string;
 }
 
-export function SectionCard({ children, style }: SectionCardProps) {
+export function SectionCard({ children, style, testID }: SectionCardProps) {
   const palette = useAppTheme();
   const shadowStyle =
     Platform.OS === "web"
       ? {
-          boxShadow: `0px 10px 24px ${palette.shadow}`
+          boxShadow: `0px 12px 28px ${palette.shadow}`
         }
       : {
           shadowColor: palette.shadow,
           shadowOffset: {
             width: 0,
-            height: 10
+            height: 12
           },
-          shadowOpacity: 0.08,
-          shadowRadius: 24,
-          elevation: 4
+          shadowOpacity: palette.isDark ? 0.18 : 0.1,
+          shadowRadius: 28,
+          elevation: 5
         };
 
   return (
     <View
+      testID={testID}
       style={[
         styles.card,
         {

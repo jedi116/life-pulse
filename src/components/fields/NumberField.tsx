@@ -2,6 +2,7 @@ import React from "react";
 import { TextInput } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
 import type { ModuleField } from "../../types";
 import { FieldFrame } from "./FieldFrame";
 
@@ -10,14 +11,16 @@ interface NumberFieldProps {
   value: number | undefined;
   onChange: (value: number | undefined) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function NumberField({ field, value, onChange, disabled }: NumberFieldProps) {
+export function NumberField({ field, value, onChange, disabled, testIDBase }: NumberFieldProps) {
   const palette = useAppTheme();
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <TextInput
+        testID={testIDBase ? makeTestId(testIDBase, "input") : undefined}
         editable={!disabled}
         keyboardType="numeric"
         placeholder={field.placeholder ?? "Enter a number"}
@@ -38,4 +41,3 @@ export function NumberField({ field, value, onChange, disabled }: NumberFieldPro
     </FieldFrame>
   );
 }
-

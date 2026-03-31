@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Text } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { ContributionGrid } from "../../components/charts/ContributionGrid";
 import { TrendChart } from "../../components/charts/TrendChart";
 import { EmptyState } from "../../components/common/EmptyState";
 import { ScreenShell } from "../../components/common/ScreenShell";
@@ -9,7 +10,10 @@ import { SegmentedControl } from "../../components/common/SegmentedControl";
 import { SectionCard } from "../../components/common/SectionCard";
 import { useAppContext } from "../../contexts/AppContext";
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { getModuleAccentColor } from "../../lib/theme";
+import { typography } from "../../lib/typography";
 import { getTodayKey, rangeStartForPeriod } from "../../lib/dateUtils";
+import { testIds } from "../../lib/testIds";
 import type { AppPeriod } from "../../types";
 import type { TrendsStackParamList } from "../../types/navigation";
 
@@ -35,11 +39,17 @@ export function FieldTrendScreen({ route }: Props) {
     date: point.date,
     value: point.value
   }));
+  const longRangeStart = rangeStartForPeriod("quarter", today);
+  const contributionPoints = getFieldTrendData(module.id, field.id, longRangeStart, today).map((point) => ({
+    date: point.date,
+    value: point.value
+  }));
   const current = points[points.length - 1]?.value ?? 0;
   const average = points.length > 0 ? points.reduce((sum, point) => sum + point.value, 0) / points.length : 0;
+  const accentColor = getModuleAccentColor(module.name, palette, module.color);
 
   return (
-    <ScreenShell title={field.label} subtitle={`${module.icon} ${module.name}`}>
+    <ScreenShell testID={testIds.screen.fieldTrend} title={field.label} subtitle={`${module.icon} ${module.name}`}>
       <SegmentedControl
         options={[
           { label: "Week", value: "week" },
@@ -49,14 +59,25 @@ export function FieldTrendScreen({ route }: Props) {
         ]}
         value={period}
         onChange={setPeriod}
+        testIDPrefix="seg.field_trend.period"
       />
 
-      <TrendChart title={`${field.label} trend`} points={points} color={module.color} />
+      <TrendChart title={`${field.label} trend`} points={points} color={accentColor} />
 
       <SectionCard>
-        <Text style={{ color: palette.text, fontSize: 18, fontWeight: "800" }}>Snapshot</Text>
-        <Text style={{ color: palette.textMuted, fontSize: 14 }}>Current: {Math.round(current)}</Text>
-        <Text style={{ color: palette.textMuted, fontSize: 14 }}>Average: {Math.round(average)}</Text>
+        <ContributionGrid
+          title="Field consistency"
+          points={contributionPoints}
+          color={accentColor}
+          startDate={longRangeStart}
+          endDate={today}
+        />
+      </SectionCard>
+
+      <SectionCard>
+        <Text style={{ color: palette.text, ...typography.sectionTitle }}>Snapshot</Text>
+        <Text style={{ color: palette.textMuted, ...typography.body }}>Current: {Math.round(current)}</Text>
+        <Text style={{ color: palette.textMuted, ...typography.body }}>Average: {Math.round(average)}</Text>
       </SectionCard>
     </ScreenShell>
   );

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { formatCalendarLabel, formatDayNumber, getWeekDates, isToday } from "../../lib/dateUtils";
+import { testIds } from "../../lib/testIds";
 
 interface DateSelectorProps {
   date: string;
@@ -26,6 +27,7 @@ export function DateSelector({ date, weekStartsOn, isLocked, onSelect }: DateSel
           return (
             <Pressable
               key={dateKey}
+              testID={testIds.log.datePill(dateKey)}
               disabled={locked}
               onPress={() => onSelect(dateKey)}
               style={[
@@ -78,4 +80,3 @@ const styles = StyleSheet.create({
     fontWeight: "700"
   }
 });
-

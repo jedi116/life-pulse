@@ -6,6 +6,7 @@ import { ScreenShell } from "../../../components/common/ScreenShell";
 import { SectionCard } from "../../../components/common/SectionCard";
 import { useModuleBuilder } from "../../../contexts/ModuleBuilderContext";
 import { useAppTheme } from "../../../hooks/useAppTheme";
+import { testIds } from "../../../lib/testIds";
 import type { ModuleBuilderStackParamList } from "../../../types/navigation";
 
 type Props = NativeStackScreenProps<ModuleBuilderStackParamList, "ModuleBuilderReview">;
@@ -15,7 +16,7 @@ export function ModuleBuilderReviewScreen({ navigation }: Props) {
   const { draft, saveDraft } = useModuleBuilder();
 
   return (
-    <ScreenShell title="Step 5: Review" subtitle="Take one last look before saving the module into your system.">
+    <ScreenShell testID={testIds.screen.moduleBuilderReview} title="Step 5: Review" subtitle="Take one last look before saving the module into your system.">
       <SectionCard style={{ borderLeftWidth: 6, borderLeftColor: draft.color }}>
         <Text style={[styles.title, { color: palette.text }]}>
           {draft.icon} {draft.name || "Untitled Module"}
@@ -59,14 +60,15 @@ export function ModuleBuilderReviewScreen({ navigation }: Props) {
         )}
       </SectionCard>
 
-      <Pressable onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+      <Pressable testID={testIds.builder.review.back} onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
         <Text style={[styles.secondaryLabel, { color: palette.text }]}>Back</Text>
       </Pressable>
 
       <Pressable
-        onPress={() => {
-          saveDraft();
-          navigation.getParent()?.navigate("ModuleManager" as never);
+        testID={testIds.builder.review.save}
+        onPress={async () => {
+          await saveDraft();
+          navigation.getParent()?.goBack();
         }}
         style={[styles.primaryButton, { backgroundColor: palette.primary }]}
       >

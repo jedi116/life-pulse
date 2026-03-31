@@ -7,6 +7,7 @@ import { AppTextField } from "../../../components/common/TextField";
 import { ScreenShell } from "../../../components/common/ScreenShell";
 import { useModuleBuilder } from "../../../contexts/ModuleBuilderContext";
 import { useAppTheme } from "../../../hooks/useAppTheme";
+import { testIds } from "../../../lib/testIds";
 import type { ReminderConfig } from "../../../types";
 import type { ModuleBuilderStackParamList } from "../../../types/navigation";
 
@@ -43,10 +44,11 @@ export function ModuleBuilderRemindersScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenShell title="Step 4: Reminders" subtitle="Give each module a rhythm so it nudges you when it matters.">
+    <ScreenShell testID={testIds.screen.moduleBuilderReminders} title="Step 4: Reminders" subtitle="Give each module a rhythm so it nudges you when it matters.">
       {draft.reminders.map((reminder) => (
         <Pressable
           key={reminder.id}
+          testID={testIds.builder.reminders.existing(reminder.id)}
           onPress={() => setReminderDraft(reminder)}
           style={[styles.itemCard, { backgroundColor: palette.card, borderColor: palette.border }]}
         >
@@ -56,13 +58,14 @@ export function ModuleBuilderRemindersScreen({ navigation }: Props) {
             </Text>
             <Text style={[styles.itemMeta, { color: palette.textMuted }]}>{reminder.message}</Text>
           </View>
-          <Pressable onPress={() => removeReminder(reminder.id)}>
+          <Pressable testID={testIds.builder.reminders.remove(reminder.id)} onPress={() => removeReminder(reminder.id)}>
             <Text style={[styles.removeLabel, { color: palette.danger }]}>Remove</Text>
           </Pressable>
         </Pressable>
       ))}
 
       <AppTextField
+        testID={testIds.builder.reminders.time}
         label="Time (HH:mm)"
         value={reminderDraft.time}
         onChangeText={(value) => setReminderDraft((current) => ({ ...current, time: value }))}
@@ -72,6 +75,7 @@ export function ModuleBuilderRemindersScreen({ navigation }: Props) {
           <ChoiceChip
             key={day.value}
             label={day.label}
+            testID={testIds.builder.reminders.day(day.value)}
             selected={reminderDraft.days.includes(day.value)}
             onPress={() =>
               setReminderDraft((current) => ({
@@ -85,6 +89,7 @@ export function ModuleBuilderRemindersScreen({ navigation }: Props) {
         ))}
       </View>
       <AppTextField
+        testID={testIds.builder.reminders.message}
         label="Message"
         value={reminderDraft.message}
         onChangeText={(value) => setReminderDraft((current) => ({ ...current, message: value }))}
@@ -92,20 +97,21 @@ export function ModuleBuilderRemindersScreen({ navigation }: Props) {
       <View style={styles.switchRow}>
         <Text style={[styles.switchLabel, { color: palette.text }]}>Enabled</Text>
         <Switch
+          testID={testIds.builder.reminders.enabled}
           value={reminderDraft.enabled}
           onValueChange={(value) => setReminderDraft((current) => ({ ...current, enabled: value }))}
         />
       </View>
 
-      <Pressable onPress={saveReminder} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+      <Pressable testID={testIds.builder.reminders.save} onPress={saveReminder} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
         <Text style={[styles.secondaryLabel, { color: palette.text }]}>Save Reminder</Text>
       </Pressable>
 
       <View style={styles.footerActions}>
-        <Pressable onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+        <Pressable testID={testIds.builder.reminders.back} onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
           <Text style={[styles.secondaryLabel, { color: palette.text }]}>Back</Text>
         </Pressable>
-        <Pressable onPress={() => navigation.navigate("ModuleBuilderReview")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
+        <Pressable testID={testIds.builder.reminders.next} onPress={() => navigation.navigate("ModuleBuilderReview")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
           <Text style={styles.primaryLabel}>Next: Review</Text>
         </Pressable>
       </View>
@@ -173,4 +179,3 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   }
 });
-

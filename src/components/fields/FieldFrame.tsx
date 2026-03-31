@@ -7,13 +7,14 @@ import type { ModuleField } from "../../types";
 interface FieldFrameProps {
   field: ModuleField;
   children: React.ReactNode;
+  testID?: string;
 }
 
-export function FieldFrame({ field, children }: FieldFrameProps) {
+export function FieldFrame({ field, children, testID }: FieldFrameProps) {
   const palette = useAppTheme();
 
   return (
-    <View style={[styles.container, { borderColor: palette.border, backgroundColor: palette.card }]}>
+    <View testID={testID} style={[styles.container, { borderColor: palette.border, backgroundColor: palette.card }]}>
       <View style={styles.header}>
         <Text style={[styles.label, { color: palette.text }]}>{field.label}</Text>
         <Text style={[styles.meta, { color: palette.textMuted }]}>
@@ -44,4 +45,3 @@ const styles = StyleSheet.create({
     fontSize: 12
   }
 });
-

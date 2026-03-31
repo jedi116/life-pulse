@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -10,18 +11,20 @@ interface RatingFieldProps {
   value: number | undefined;
   onChange: (value: number) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function RatingField({ field, value, onChange, disabled }: RatingFieldProps) {
+export function RatingField({ field, value, onChange, disabled, testIDBase }: RatingFieldProps) {
   const palette = useAppTheme();
   const max = field.ratingMax ?? 5;
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <View style={styles.row}>
         {Array.from({ length: max }, (_, index) => index + 1).map((score) => (
           <Pressable
             key={score}
+            testID={testIDBase ? makeTestId(testIDBase, "score", score) : undefined}
             disabled={disabled}
             onPress={() => onChange(score)}
             style={[
@@ -59,4 +62,3 @@ const styles = StyleSheet.create({
     fontWeight: "700"
   }
 });
-

@@ -9,6 +9,7 @@ import { EmptyState } from "../../../components/common/EmptyState";
 import { useModuleBuilder } from "../../../contexts/ModuleBuilderContext";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { FIELD_TYPE_LABELS } from "../../../lib/constants";
+import { testIds } from "../../../lib/testIds";
 import type { ModuleField, FieldType } from "../../../types";
 import type { ModuleBuilderStackParamList } from "../../../types/navigation";
 
@@ -53,13 +54,14 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenShell title="Step 2: Fields" subtitle="Add the inputs that define what gets measured each day.">
+    <ScreenShell testID={testIds.screen.moduleBuilderFields} title="Step 2: Fields" subtitle="Add the inputs that define what gets measured each day.">
       {draft.fields.length === 0 ? (
         <EmptyState title="No fields yet" description="Add at least one field so the module can collect real data." />
       ) : (
         draft.fields.map((field) => (
           <Pressable
             key={field.id}
+            testID={testIds.builder.fields.existing(field.id)}
             onPress={() => loadField(field)}
             style={[styles.itemCard, { backgroundColor: palette.card, borderColor: palette.border }]}
           >
@@ -69,20 +71,21 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
                 {FIELD_TYPE_LABELS[field.type]} · {field.required ? "Required" : "Optional"}
               </Text>
             </View>
-            <Pressable onPress={() => removeField(field.id)}>
+            <Pressable testID={testIds.builder.fields.remove(field.id)} onPress={() => removeField(field.id)}>
               <Text style={[styles.removeLabel, { color: palette.danger }]}>Remove</Text>
             </Pressable>
           </Pressable>
         ))
       )}
 
-      <AppTextField label="Field label" value={fieldDraft.label} onChangeText={(value) => setFieldDraft((current) => ({ ...current, label: value }))} />
-      <AppTextField label="Field id" value={fieldDraft.id} onChangeText={(value) => setFieldDraft((current) => ({ ...current, id: value }))} />
+      <AppTextField testID={testIds.builder.fields.label} label="Field label" value={fieldDraft.label} onChangeText={(value) => setFieldDraft((current) => ({ ...current, label: value }))} />
+      <AppTextField testID={testIds.builder.fields.id} label="Field id" value={fieldDraft.id} onChangeText={(value) => setFieldDraft((current) => ({ ...current, id: value }))} />
       <View style={styles.chipWrap}>
         {(Object.keys(FIELD_TYPE_LABELS) as FieldType[]).map((type) => (
           <ChoiceChip
             key={type}
             label={FIELD_TYPE_LABELS[type]}
+            testID={testIds.builder.fields.type(type)}
             selected={fieldDraft.type === type}
             onPress={() => setFieldDraft((current) => ({ ...current, type }))}
           />
@@ -90,13 +93,14 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
       </View>
       {["number", "duration", "counter", "percentage"].includes(fieldDraft.type) ? (
         <AppTextField
+          testID={testIds.builder.fields.unit}
           label="Unit"
           value={fieldDraft.unit ?? ""}
           onChangeText={(value) => setFieldDraft((current) => ({ ...current, unit: value }))}
         />
       ) : null}
       {["select", "multi_select", "checklist"].includes(fieldDraft.type) ? (
-        <AppTextField label="Options (comma separated)" value={optionsText} onChangeText={setOptionsText} />
+        <AppTextField testID={testIds.builder.fields.options} label="Options (comma separated)" value={optionsText} onChangeText={setOptionsText} />
       ) : null}
       {fieldDraft.type === "rating" ? (
         <View style={styles.chipWrap}>
@@ -104,6 +108,7 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
             <ChoiceChip
               key={value}
               label={`${value} max`}
+              testID={testIds.builder.fields.ratingMax(value)}
               selected={(fieldDraft.ratingMax ?? 5) === value}
               onPress={() => setFieldDraft((current) => ({ ...current, ratingMax: value }))}
             />
@@ -111,6 +116,7 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
         </View>
       ) : null}
       <AppTextField
+        testID={testIds.builder.fields.placeholder}
         label="Placeholder"
         value={fieldDraft.placeholder ?? ""}
         onChangeText={(value) => setFieldDraft((current) => ({ ...current, placeholder: value }))}
@@ -118,20 +124,21 @@ export function ModuleBuilderFieldsScreen({ navigation }: Props) {
       <View style={styles.switchRow}>
         <Text style={[styles.switchLabel, { color: palette.text }]}>Required field</Text>
         <Switch
+          testID={testIds.builder.fields.required}
           value={fieldDraft.required}
           onValueChange={(value) => setFieldDraft((current) => ({ ...current, required: value }))}
         />
       </View>
 
-      <Pressable onPress={saveField} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+      <Pressable testID={testIds.builder.fields.save} onPress={saveField} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
         <Text style={[styles.secondaryLabel, { color: palette.text }]}>Save Field</Text>
       </Pressable>
 
       <View style={styles.footerActions}>
-        <Pressable onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+        <Pressable testID={testIds.builder.fields.back} onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
           <Text style={[styles.secondaryLabel, { color: palette.text }]}>Back</Text>
         </Pressable>
-        <Pressable onPress={() => navigation.navigate("ModuleBuilderGoals")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
+        <Pressable testID={testIds.builder.fields.next} onPress={() => navigation.navigate("ModuleBuilderGoals")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
           <Text style={styles.primaryLabel}>Next: Goals</Text>
         </Pressable>
       </View>
@@ -199,4 +206,3 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   }
 });
-

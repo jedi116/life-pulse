@@ -3,6 +3,7 @@ import { CloudOff, LoaderCircle, Check } from "@tamagui/lucide-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { testIds } from "../../lib/testIds";
 import type { SaveState } from "../../types";
 
 interface SaveIndicatorProps {
@@ -29,7 +30,7 @@ export function SaveIndicator({ state }: SaveIndicatorProps) {
     state === "offline" ? "Offline — will sync later" : state === "saving" ? "Saving..." : "Saved";
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.card, borderColor: palette.border }]}>
+    <View testID={testIds.log.saveIndicator} style={[styles.container, { backgroundColor: palette.card, borderColor: palette.border }]}>
       {icon}
       <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
     </View>
@@ -52,4 +53,3 @@ const styles = StyleSheet.create({
     fontWeight: "700"
   }
 });
-

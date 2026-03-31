@@ -14,7 +14,10 @@ export type FieldType =
 
 export type GoalOperator = "gte" | "lte" | "eq" | "truthy" | "between";
 export type Cadence = "daily" | "weekly";
-export type ThemePreference = "light" | "dark" | "system";
+export type ThemeMode = "light" | "dark" | "system";
+export type ThemePreference = ThemeMode;
+export type ThemeStyle = "warm" | "neon" | "neon_always";
+export type ActiveThemeName = "warm_paper" | "warm_espresso" | "neon_minimal";
 export type SaveState = "idle" | "saving" | "saved" | "offline";
 export type OfflineStatus = "pending" | "syncing" | "failed";
 export type AppPeriod = "week" | "month" | "quarter" | "year";
@@ -126,7 +129,9 @@ export interface UserSettings {
   defaultView: Cadence;
   weekStartDay: 0 | 1;
   notificationsEnabled: boolean;
-  theme: ThemePreference;
+  themeMode: ThemeMode;
+  themeStyle: ThemeStyle;
+  nudgeStartHour: number;
   strictMode: boolean;
   streakThreshold: number;
 }
@@ -160,6 +165,7 @@ export interface DashboardModuleData {
   score: number;
   goalsMetCount: number;
   goalsTotalCount: number;
+  goalBreakdown: GoalBreakdown[];
   streak: StreakRecord;
   requiredRemaining: number;
   quickLogFields: ModuleField[];
@@ -190,9 +196,7 @@ export interface PersistedAppState {
   offlineQueue: OfflineQueueItem[];
 }
 
-export interface ModuleDraft extends ModuleDefinition {
-  id?: string;
-}
+export interface ModuleDraft extends ModuleDefinition {}
 
 export interface ImportFile {
   lifepulse_version: string;
@@ -201,4 +205,3 @@ export interface ImportFile {
   module?: ModuleDefinition;
   modules?: ModuleDefinition[];
 }
-

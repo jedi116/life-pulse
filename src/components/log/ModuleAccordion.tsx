@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Lock } from "@tamagui/lucide-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { getFieldBaseTestId, testIds } from "../../lib/testIds";
 import { getEntryValue, isFieldFilled } from "../../lib/scoring";
 import { FieldRenderer } from "../fields/FieldRenderer";
 import type { EntryRecord, FieldValue, ModuleConfig } from "../../types";
@@ -21,7 +22,7 @@ export function ModuleAccordion({ module, entry, locked, onChange }: ModuleAccor
 
   return (
     <View style={[styles.container, { backgroundColor: palette.card, borderColor: palette.border, opacity: locked ? 0.75 : 1 }]}>
-      <Pressable onPress={() => setExpanded((value) => !value)} style={styles.header}>
+      <Pressable testID={testIds.log.moduleAccordion(module)} onPress={() => setExpanded((value) => !value)} style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.icon}>{module.icon}</Text>
           <View style={styles.titleWrap}>
@@ -47,6 +48,7 @@ export function ModuleAccordion({ module, entry, locked, onChange }: ModuleAccor
                 field={field}
                 value={getEntryValue(entry, field.id)}
                 disabled={locked}
+                testIDBase={getFieldBaseTestId(module.name, field.id)}
                 onChange={(value) => onChange(field.id, value)}
               />
             ))}
@@ -99,4 +101,3 @@ const styles = StyleSheet.create({
     gap: 12
   }
 });
-

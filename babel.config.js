@@ -8,10 +8,9 @@ module.exports = function (api) {
         "@tamagui/babel-plugin",
         {
           components: ["tamagui", "@tamagui/lucide-icons"],
-          config: "./tamagui.config.ts"
+          config: "./tamagui.build.config.cjs"
         }
       ]
     ]
   };
 };
-

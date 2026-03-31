@@ -143,8 +143,9 @@ export function computeGoalPercentage(goal: ModuleGoal, actual: number) {
 export function evaluateGoal(module: ModuleConfig, goal: ModuleGoal, entry: EntryRecord | undefined): GoalBreakdown {
   const field = module.fields.find((item) => item.id === goal.fieldId);
   const value = field ? getEntryValue(entry, goal.fieldId) : undefined;
-  const actual = field ? numericValueForGoal(field, value) : 0;
-  const percentage = computeGoalPercentage(goal, actual);
+  const hasLoggedValue = field ? isFieldFilled(field, value) : false;
+  const actual = field && hasLoggedValue ? numericValueForGoal(field, value) : 0;
+  const percentage = hasLoggedValue ? computeGoalPercentage(goal, actual) : 0;
 
   return {
     goalId: goal.id,
@@ -319,6 +320,7 @@ export function getDashboardSnapshot(user: AppUser, modules: ModuleConfig[], ent
       score: scoreRecord.score,
       goalsMetCount: scoreRecord.goalsMetCount,
       goalsTotalCount: scoreRecord.goalsTotalCount,
+      goalBreakdown: scoreRecord.breakdown ?? [],
       streak,
       requiredRemaining,
       quickLogFields: module.fields.filter((field) => field.type === "boolean").slice(0, 2)
@@ -410,4 +412,3 @@ export function computeCompletion(module: ModuleConfig, values: EntryValue[]) {
   const requiredFields = module.fields.filter((field) => field.required);
   return requiredFields.every((field) => isFieldFilled(field, values.find((item) => item.fieldId === field.id)?.value));
 }
-

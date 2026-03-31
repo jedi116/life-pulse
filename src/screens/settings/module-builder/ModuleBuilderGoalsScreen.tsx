@@ -9,6 +9,7 @@ import { EmptyState } from "../../../components/common/EmptyState";
 import { useModuleBuilder } from "../../../contexts/ModuleBuilderContext";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { SUPPORTED_GOAL_OPERATORS } from "../../../lib/constants";
+import { testIds } from "../../../lib/testIds";
 import type { ModuleGoal } from "../../../types";
 import type { ModuleBuilderStackParamList } from "../../../types/navigation";
 
@@ -42,7 +43,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenShell title="Step 3: Goals" subtitle="Define what success looks like daily or weekly.">
+    <ScreenShell testID={testIds.screen.moduleBuilderGoals} title="Step 3: Goals" subtitle="Define what success looks like daily or weekly.">
       {draft.fields.length === 0 ? (
         <EmptyState title="Add fields first" description="Goals attach to fields, so start by defining what the module tracks." />
       ) : (
@@ -50,6 +51,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
           {draft.goals.map((goal) => (
             <Pressable
               key={goal.id}
+              testID={testIds.builder.goals.existing(goal.id)}
               onPress={() => setGoalDraft(goal)}
               style={[styles.itemCard, { backgroundColor: palette.card, borderColor: palette.border }]}
             >
@@ -61,7 +63,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
                   {goal.cadence} · {goal.operator} {goal.target}
                 </Text>
               </View>
-              <Pressable onPress={() => removeGoal(goal.id)}>
+              <Pressable testID={testIds.builder.goals.remove(goal.id)} onPress={() => removeGoal(goal.id)}>
                 <Text style={[styles.removeLabel, { color: palette.danger }]}>Remove</Text>
               </Pressable>
             </Pressable>
@@ -72,6 +74,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
               <ChoiceChip
                 key={field.id}
                 label={field.label}
+                testID={testIds.builder.goals.field(field.id)}
                 selected={goalDraft.fieldId === field.id}
                 onPress={() => setGoalDraft((current) => ({ ...current, fieldId: field.id, operator: "gte" }))}
               />
@@ -83,6 +86,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
               <ChoiceChip
                 key={cadence}
                 label={cadence}
+                testID={testIds.builder.goals.cadence(cadence)}
                 selected={goalDraft.cadence === cadence}
                 onPress={() => setGoalDraft((current) => ({ ...current, cadence }))}
               />
@@ -94,6 +98,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
               <ChoiceChip
                 key={operator}
                 label={operator}
+                testID={testIds.builder.goals.operator(operator)}
                 selected={goalDraft.operator === operator}
                 onPress={() => setGoalDraft((current) => ({ ...current, operator: operator as ModuleGoal["operator"] }))}
               />
@@ -101,6 +106,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
           </View>
 
           <AppTextField
+            testID={testIds.builder.goals.target}
             label="Target"
             keyboardType="numeric"
             value={String(goalDraft.target)}
@@ -108,6 +114,7 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
           />
           {goalDraft.operator === "between" ? (
             <AppTextField
+              testID={testIds.builder.goals.targetMax}
               label="Target Max"
               keyboardType="numeric"
               value={goalDraft.targetMax === undefined ? "" : String(goalDraft.targetMax)}
@@ -115,22 +122,23 @@ export function ModuleBuilderGoalsScreen({ navigation }: Props) {
             />
           ) : null}
           <AppTextField
+            testID={testIds.builder.goals.label}
             label="Label Override"
             value={goalDraft.label ?? ""}
             onChangeText={(value) => setGoalDraft((current) => ({ ...current, label: value }))}
           />
 
-          <Pressable onPress={saveGoal} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+          <Pressable testID={testIds.builder.goals.save} onPress={saveGoal} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
             <Text style={[styles.secondaryLabel, { color: palette.text }]}>Save Goal</Text>
           </Pressable>
         </>
       )}
 
       <View style={styles.footerActions}>
-        <Pressable onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
+        <Pressable testID={testIds.builder.goals.back} onPress={() => navigation.goBack()} style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}>
           <Text style={[styles.secondaryLabel, { color: palette.text }]}>Back</Text>
         </Pressable>
-        <Pressable onPress={() => navigation.navigate("ModuleBuilderReminders")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
+        <Pressable testID={testIds.builder.goals.next} onPress={() => navigation.navigate("ModuleBuilderReminders")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
           <Text style={styles.primaryLabel}>Next: Reminders</Text>
         </Pressable>
       </View>
@@ -189,4 +197,3 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   }
 });
-

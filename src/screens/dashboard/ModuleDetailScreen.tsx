@@ -12,6 +12,7 @@ import { useAppTheme } from "../../hooks/useAppTheme";
 import { useAppContext } from "../../contexts/AppContext";
 import { computeScoreForPeriod } from "../../lib/scoring";
 import { formatFullDate, getTodayKey } from "../../lib/dateUtils";
+import { testIds } from "../../lib/testIds";
 import type { DashboardStackParamList } from "../../types/navigation";
 
 type Props = NativeStackScreenProps<DashboardStackParamList, "ModuleDetail">;
@@ -35,7 +36,7 @@ export function ModuleDetailScreen({ navigation, route }: Props) {
   const recentEntries = getRecentEntries(module.id, 7);
 
   return (
-    <ScreenShell title={module.name} subtitle={module.description}>
+    <ScreenShell testID={testIds.screen.moduleDetail} title={module.name} subtitle={module.description}>
       <SectionCard style={{ borderLeftWidth: 6, borderLeftColor: module.color }}>
         <View style={styles.hero}>
           <View style={styles.heroCopy}>
@@ -48,10 +49,11 @@ export function ModuleDetailScreen({ navigation, route }: Props) {
           options={[
             { label: "Today", value: "daily" },
             { label: "This Week", value: "weekly" }
-          ]}
-          value={cadence}
-          onChange={setCadence}
-        />
+        ]}
+        value={cadence}
+        onChange={setCadence}
+        testIDPrefix="seg.module_detail.cadence"
+      />
       </SectionCard>
 
       <SectionCard>
@@ -85,6 +87,7 @@ export function ModuleDetailScreen({ navigation, route }: Props) {
 
       <View style={styles.actions}>
         <Pressable
+          testID={testIds.moduleDetail.logToday}
           onPress={() =>
             parentNavigation?.navigate("LogTab", {
               screen: "Log",
@@ -96,6 +99,7 @@ export function ModuleDetailScreen({ navigation, route }: Props) {
           <Text style={styles.primaryLabel}>Log Today</Text>
         </Pressable>
         <Pressable
+          testID={testIds.moduleDetail.editModule}
           onPress={() =>
             parentNavigation?.navigate("SettingsTab", {
               screen: "ModuleEditor",

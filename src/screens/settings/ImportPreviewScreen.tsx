@@ -6,6 +6,8 @@ import { ScreenShell } from "../../components/common/ScreenShell";
 import { SectionCard } from "../../components/common/SectionCard";
 import { useAppContext } from "../../contexts/AppContext";
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { testIds } from "../../lib/testIds";
+import { triggerNotificationHaptic } from "../../services/haptics";
 import type { ImportFile } from "../../types";
 import type { SettingsStackParamList } from "../../types/navigation";
 
@@ -18,9 +20,9 @@ export function ImportPreviewScreen({ navigation, route }: Props) {
   const modules = payload.type === "module_bundle" ? payload.modules ?? [] : payload.module ? [payload.module] : [];
 
   return (
-    <ScreenShell title="Import Preview" subtitle={`${modules.length} module${modules.length === 1 ? "" : "s"} ready to bring in.`}>
+    <ScreenShell testID={testIds.screen.importPreview} title="Import Preview" subtitle={`${modules.length} module${modules.length === 1 ? "" : "s"} ready to bring in.`}>
       {modules.map((module) => (
-        <SectionCard key={module.name}>
+        <SectionCard key={module.name} testID={testIds.importPreview.card(module)}>
           <Text style={[styles.name, { color: palette.text }]}>
             {module.icon} {module.name}
           </Text>
@@ -33,8 +35,10 @@ export function ImportPreviewScreen({ navigation, route }: Props) {
 
       <View style={styles.actions}>
         <Pressable
-          onPress={() => {
-            importModules(payload, false);
+          testID={testIds.importPreview.importCopy}
+          onPress={async () => {
+            await importModules(payload, false);
+            void triggerNotificationHaptic("success");
             navigation.popToTop();
           }}
           style={[styles.primaryButton, { backgroundColor: palette.primary }]}
@@ -42,8 +46,10 @@ export function ImportPreviewScreen({ navigation, route }: Props) {
           <Text style={styles.primaryLabel}>Import As Copy</Text>
         </Pressable>
         <Pressable
-          onPress={() => {
-            importModules(payload, true);
+          testID={testIds.importPreview.replaceMatching}
+          onPress={async () => {
+            await importModules(payload, true);
+            void triggerNotificationHaptic("success");
             navigation.popToTop();
           }}
           style={[styles.secondaryButton, { borderColor: palette.border, backgroundColor: palette.card }]}
@@ -92,4 +98,3 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   }
 });
-

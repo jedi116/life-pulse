@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View } from "react-native";
 
 import { ChoiceChip } from "../common/ChoiceChip";
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -11,14 +12,16 @@ interface PercentageFieldProps {
   value: number | undefined;
   onChange: (value: number | undefined) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function PercentageField({ field, value, onChange, disabled }: PercentageFieldProps) {
+export function PercentageField({ field, value, onChange, disabled, testIDBase }: PercentageFieldProps) {
   const palette = useAppTheme();
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <TextInput
+        testID={testIDBase ? makeTestId(testIDBase, "input") : undefined}
         editable={!disabled}
         keyboardType="number-pad"
         placeholder="0-100"
@@ -38,7 +41,13 @@ export function PercentageField({ field, value, onChange, disabled }: Percentage
       />
       <View style={styles.quickSet}>
         {[25, 50, 75, 100].map((amount) => (
-          <ChoiceChip key={amount} label={`${amount}%`} selected={value === amount} onPress={() => onChange(amount)} />
+          <ChoiceChip
+            key={amount}
+            label={`${amount}%`}
+            testID={testIDBase ? makeTestId(testIDBase, "preset", amount) : undefined}
+            selected={value === amount}
+            onPress={() => onChange(amount)}
+          />
         ))}
       </View>
     </FieldFrame>
@@ -52,4 +61,3 @@ const styles = StyleSheet.create({
     gap: 10
   }
 });
-

@@ -19,34 +19,35 @@ interface FieldRendererProps {
   value: FieldValue;
   onChange: (value: FieldValue) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function FieldRenderer({ field, value, onChange, disabled }: FieldRendererProps) {
+export function FieldRenderer({ field, value, onChange, disabled, testIDBase }: FieldRendererProps) {
   switch (field.type) {
     case "number":
-      return <NumberField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <NumberField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "duration":
-      return <DurationField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <DurationField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "boolean":
-      return <BooleanField field={field} value={typeof value === "boolean" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <BooleanField field={field} value={typeof value === "boolean" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "rating":
-      return <RatingField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <RatingField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "text":
-      return <TextField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <TextField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "counter":
-      return <CounterField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <CounterField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "checklist":
-      return <ChecklistField field={field} value={Array.isArray(value) ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <ChecklistField field={field} value={Array.isArray(value) ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "select":
-      return <SelectField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <SelectField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "multi_select":
-      return <MultiSelectField field={field} value={Array.isArray(value) ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <MultiSelectField field={field} value={Array.isArray(value) ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "time_of_day":
-      return <TimeOfDayField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <TimeOfDayField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "photo":
-      return <PhotoField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <PhotoField field={field} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     case "percentage":
-      return <PercentageField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} />;
+      return <PercentageField field={field} value={typeof value === "number" ? value : undefined} onChange={onChange} disabled={disabled} testIDBase={testIDBase} />;
     default:
       return null;
   }

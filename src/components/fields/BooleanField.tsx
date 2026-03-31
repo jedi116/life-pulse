@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -10,19 +11,21 @@ interface BooleanFieldProps {
   value: boolean | undefined;
   onChange: (value: boolean) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function BooleanField({ field, value, onChange, disabled }: BooleanFieldProps) {
+export function BooleanField({ field, value, onChange, disabled, testIDBase }: BooleanFieldProps) {
   const palette = useAppTheme();
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <View style={styles.row}>
         {[true, false].map((option) => {
           const selected = value === option;
           return (
             <Pressable
               key={String(option)}
+              testID={testIDBase ? makeTestId(testIDBase, option ? "yes" : "no") : undefined}
               disabled={disabled}
               onPress={() => onChange(option)}
               style={[
@@ -61,4 +64,3 @@ const styles = StyleSheet.create({
     fontWeight: "700"
   }
 });
-

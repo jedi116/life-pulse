@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { ContributionGrid } from "../../components/charts/ContributionGrid";
 import { SparklineCard } from "../../components/charts/SparklineCard";
 import { TrendChart } from "../../components/charts/TrendChart";
 import { ChoiceChip } from "../../components/common/ChoiceChip";
@@ -10,7 +11,11 @@ import { SegmentedControl } from "../../components/common/SegmentedControl";
 import { SectionCard } from "../../components/common/SectionCard";
 import { useAppContext } from "../../contexts/AppContext";
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { useRefreshFeedback } from "../../hooks/useRefreshFeedback";
+import { getModuleAccentColor } from "../../lib/theme";
+import { typography } from "../../lib/typography";
 import { getTodayKey, rangeStartForPeriod } from "../../lib/dateUtils";
+import { testIds } from "../../lib/testIds";
 import type { AppPeriod } from "../../types";
 import type { TrendsStackParamList } from "../../types/navigation";
 
@@ -21,6 +26,7 @@ export function TrendsScreen({ navigation }: Props) {
   const { modules, user, getLifeTrendData, getModuleTrendData, getDashboardData } = useAppContext();
   const [period, setPeriod] = useState<AppPeriod>("month");
   const [cadence, setCadence] = useState<"daily" | "weekly">("daily");
+  const { refreshing, onRefresh } = useRefreshFeedback();
   const today = getTodayKey();
   const startDate = rangeStartForPeriod(period, today);
   const lifeTrend = getLifeTrendData(cadence, startDate, today);
@@ -28,7 +34,14 @@ export function TrendsScreen({ navigation }: Props) {
   const activeModules = modules.filter((module) => module.isActive);
 
   return (
-    <ScreenShell title="Trends" subtitle="See momentum, weak spots, and streaks over time.">
+    <ScreenShell
+      testID={testIds.screen.trends}
+      title="Trends"
+      subtitle="See momentum, weak spots, and streaks over time."
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      refreshLabel="Refreshing trend lines"
+    >
       <SegmentedControl
         options={[
           { label: "Daily", value: "daily" },
@@ -36,6 +49,7 @@ export function TrendsScreen({ navigation }: Props) {
         ]}
         value={cadence}
         onChange={setCadence}
+        testIDPrefix="seg.trends.cadence"
       />
 
       <View style={styles.periodWrap}>
@@ -43,6 +57,7 @@ export function TrendsScreen({ navigation }: Props) {
           <ChoiceChip
             key={option}
             label={option === "quarter" ? "3 Months" : option[0].toUpperCase() + option.slice(1)}
+            testID={testIds.trends.period(option)}
             selected={period === option}
             onPress={() => setPeriod(option)}
           />
@@ -51,11 +66,23 @@ export function TrendsScreen({ navigation }: Props) {
 
       <TrendChart title="Life Score Trend" points={lifeTrend} color={palette.primary} />
 
+      <SectionCard>
+        <ContributionGrid
+          title="Consistency map"
+          points={getLifeTrendData("daily", rangeStartForPeriod("quarter", today), today)}
+          color={palette.primary}
+          startDate={rangeStartForPeriod("quarter", today)}
+          endDate={today}
+        />
+      </SectionCard>
+
       {activeModules.map((module) => {
         const points = getModuleTrendData(module.id, cadence, startDate, today);
+        const dailyPoints = getModuleTrendData(module.id, "daily", rangeStartForPeriod("quarter", today), today);
         const numericFields = module.fields.filter((field) =>
           ["number", "duration", "counter", "percentage", "rating", "time_of_day"].includes(field.type)
         );
+        const accentColor = getModuleAccentColor(module.name, palette, module.color);
 
         return (
           <SectionCard key={module.id}>
@@ -63,7 +90,14 @@ export function TrendsScreen({ navigation }: Props) {
               title={`${module.icon} ${module.name}`}
               valueLabel={`${Math.round(points[points.length - 1]?.value ?? 0)}% current`}
               points={points}
-              color={module.color}
+              color={accentColor}
+            />
+            <ContributionGrid
+              title="Last 12 weeks"
+              points={dailyPoints}
+              color={accentColor}
+              startDate={rangeStartForPeriod("quarter", today)}
+              endDate={today}
             />
             {numericFields.length > 0 ? (
               <View style={styles.fieldChipWrap}>
@@ -71,6 +105,7 @@ export function TrendsScreen({ navigation }: Props) {
                   <ChoiceChip
                     key={field.id}
                     label={field.label}
+                    testID={testIds.trends.fieldChip(module, field.id)}
                     onPress={() => navigation.navigate("FieldTrend", { moduleId: module.id, fieldId: field.id })}
                   />
                 ))}
@@ -104,12 +139,9 @@ const styles = StyleSheet.create({
     gap: 10
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "800"
+    ...typography.sectionTitle
   },
   streakText: {
-    fontSize: 14,
-    lineHeight: 22
+    ...typography.body
   }
 });
-

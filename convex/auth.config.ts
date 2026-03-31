@@ -1,12 +1,10 @@
-const authConfig = {
+import type { AuthConfig } from "convex/server";
+
+export default {
   providers: [
     {
-      type: "customJwt",
-      applicationID: "lifepulse",
-      issuer: process.env.CLERK_JWT_ISSUER_DOMAIN ?? "https://your-clerk-domain.clerk.accounts.dev"
+      domain: process.env.CLERK_JWT_ISSUER_DOMAIN!,
+      applicationID: "convex"
     }
   ]
-};
-
-export default authConfig;
-
+} satisfies AuthConfig;

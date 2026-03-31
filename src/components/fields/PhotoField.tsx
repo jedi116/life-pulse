@@ -1,8 +1,9 @@
-import * as ImagePicker from "expo-image-picker";
 import React from "react";
-import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
+import { pickPhotoFromLibrary } from "../../services/platformIO";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -11,34 +12,25 @@ interface PhotoFieldProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function PhotoField({ field, value, onChange, disabled }: PhotoFieldProps) {
+export function PhotoField({ field, value, onChange, disabled, testIDBase }: PhotoFieldProps) {
   const palette = useAppTheme();
 
   const handlePick = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert("Photo permission needed", "Allow photo access to attach progress photos.");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      quality: 0.8
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      onChange(result.assets[0].uri);
+    const uri = await pickPhotoFromLibrary();
+    if (uri) {
+      onChange(uri);
     }
   };
 
   return (
-    <FieldFrame field={field}>
-      {value ? <Image source={{ uri: value }} style={styles.image} /> : null}
+    <FieldFrame field={field} testID={testIDBase}>
+      {value ? <Image testID={testIDBase ? makeTestId(testIDBase, "preview") : undefined} source={{ uri: value }} style={styles.image} /> : null}
       <View style={styles.row}>
         <Pressable
+          testID={testIDBase ? makeTestId(testIDBase, "pick") : undefined}
           disabled={disabled}
           onPress={handlePick}
           style={[styles.button, { backgroundColor: palette.primary }]}
@@ -47,6 +39,7 @@ export function PhotoField({ field, value, onChange, disabled }: PhotoFieldProps
         </Pressable>
         {value ? (
           <Pressable
+            testID={testIDBase ? makeTestId(testIDBase, "remove") : undefined}
             disabled={disabled}
             onPress={() => onChange(undefined)}
             style={[styles.button, { backgroundColor: palette.badge }]}
@@ -85,4 +78,3 @@ const styles = StyleSheet.create({
     fontWeight: "700"
   }
 });
-

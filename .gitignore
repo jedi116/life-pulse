@@ -1,6 +1,8 @@
 node_modules
 .expo
 .expo-shared
+ios
+android
 dist
 build
 coverage
@@ -9,3 +11,5 @@ coverage
 .env
 convex/_generated
 
+
+.env.local

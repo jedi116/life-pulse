@@ -8,6 +8,7 @@ import { ScreenShell } from "../../../components/common/ScreenShell";
 import { useModuleBuilder } from "../../../contexts/ModuleBuilderContext";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { MODULE_COLOR_PALETTE } from "../../../lib/constants";
+import { testIds } from "../../../lib/testIds";
 import type { ModuleBuilderStackParamList } from "../../../types/navigation";
 
 type Props = NativeStackScreenProps<ModuleBuilderStackParamList, "ModuleBuilderBasics">;
@@ -17,13 +18,14 @@ export function ModuleBuilderBasicsScreen({ navigation }: Props) {
   const { draft, updateDraft } = useModuleBuilder();
 
   return (
-    <ScreenShell title="Step 1: Basics" subtitle="Give the module a voice, a color, and a weight in your life score.">
-      <AppTextField label="Module Name" value={draft.name} onChangeText={(value) => updateDraft({ name: value })} />
-      <AppTextField label="Icon (emoji)" value={draft.icon} onChangeText={(value) => updateDraft({ icon: value || "✨" })} />
+    <ScreenShell testID={testIds.screen.moduleBuilderBasics} title="Step 1: Basics" subtitle="Give the module a voice, a color, and a weight in your life score.">
+      <AppTextField testID={testIds.builder.basics.name} label="Module Name" value={draft.name} onChangeText={(value) => updateDraft({ name: value })} />
+      <AppTextField testID={testIds.builder.basics.icon} label="Icon (emoji)" value={draft.icon} onChangeText={(value) => updateDraft({ icon: value || "✨" })} />
       <View style={styles.paletteWrap}>
         {MODULE_COLOR_PALETTE.map((color) => (
           <Pressable
             key={color}
+            testID={testIds.builder.basics.color(color)}
             onPress={() => updateDraft({ color })}
             style={[
               styles.colorSwatch,
@@ -36,6 +38,7 @@ export function ModuleBuilderBasicsScreen({ navigation }: Props) {
         ))}
       </View>
       <AppTextField
+        testID={testIds.builder.basics.description}
         label="Description"
         value={draft.description ?? ""}
         multiline
@@ -43,11 +46,11 @@ export function ModuleBuilderBasicsScreen({ navigation }: Props) {
       />
       <View style={styles.weightWrap}>
         {[1, 3, 5, 7, 10].map((weight) => (
-          <ChoiceChip key={weight} label={`${weight}`} selected={draft.weight === weight} onPress={() => updateDraft({ weight })} />
+          <ChoiceChip key={weight} label={`${weight}`} testID={testIds.builder.basics.weight(weight)} selected={draft.weight === weight} onPress={() => updateDraft({ weight })} />
         ))}
       </View>
 
-      <Pressable onPress={() => navigation.navigate("ModuleBuilderFields")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
+      <Pressable testID={testIds.builder.basics.next} onPress={() => navigation.navigate("ModuleBuilderFields")} style={[styles.primaryButton, { backgroundColor: palette.primary }]}>
         <Text style={styles.primaryLabel}>Next: Fields</Text>
       </Pressable>
     </ScreenShell>
@@ -82,4 +85,3 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   }
 });
-

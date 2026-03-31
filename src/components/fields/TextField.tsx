@@ -2,6 +2,7 @@ import React from "react";
 import { TextInput } from "react-native";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { makeTestId } from "../../lib/testIds";
 import { FieldFrame } from "./FieldFrame";
 import type { ModuleField } from "../../types";
 
@@ -10,14 +11,16 @@ interface TextFieldProps {
   value: string | undefined;
   onChange: (value: string) => void;
   disabled?: boolean;
+  testIDBase?: string;
 }
 
-export function TextField({ field, value, onChange, disabled }: TextFieldProps) {
+export function TextField({ field, value, onChange, disabled, testIDBase }: TextFieldProps) {
   const palette = useAppTheme();
 
   return (
-    <FieldFrame field={field}>
+    <FieldFrame field={field} testID={testIDBase}>
       <TextInput
+        testID={testIDBase ? makeTestId(testIDBase, "input") : undefined}
         editable={!disabled}
         multiline
         value={value ?? ""}
@@ -41,4 +44,3 @@ export function TextField({ field, value, onChange, disabled }: TextFieldProps) 
     </FieldFrame>
   );
 }
-
