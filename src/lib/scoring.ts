@@ -230,7 +230,13 @@ export function computeLifeScore(modulesWithScore: Array<{ score: number; weight
   return weighted / totalWeight;
 }
 
-export function computeStreak(module: ModuleConfig, entries: EntryRecord[], threshold: number, weekStartDay: 0 | 1): StreakRecord {
+export function computeStreak(
+  module: ModuleConfig,
+  entries: EntryRecord[],
+  threshold: number,
+  weekStartDay: 0 | 1,
+  todayKey = getTodayKey()
+): StreakRecord {
   const relevantEntries = entries
     .filter((entry) => entry.moduleId === module.id)
     .sort((left, right) => (left.date > right.date ? 1 : -1));
@@ -265,7 +271,6 @@ export function computeStreak(module: ModuleConfig, entries: EntryRecord[], thre
   });
 
   if (lastActiveDate) {
-    const todayKey = getTodayKey();
     const recentWindow = eachDayOfInterval({
       start: fromDateKey(lastActiveDate),
       end: fromDateKey(todayKey)
@@ -311,7 +316,7 @@ export function getDashboardSnapshot(user: AppUser, modules: ModuleConfig[], ent
   const moduleCards = activeModules.map((module) => {
     const scoreRecord = computeScoreForPeriod(module, entries, dateKey, cadence, user.settings.weekStartDay);
     const entry = entries.find((item) => item.moduleId === module.id && item.date === dateKey);
-    const streak = computeStreak(module, entries, user.settings.streakThreshold, user.settings.weekStartDay);
+    const streak = computeStreak(module, entries, user.settings.streakThreshold, user.settings.weekStartDay, dateKey);
     const requiredRemaining = module.fields.filter((field) => field.required && !isFieldFilled(field, getEntryValue(entry, field.id))).length;
 
     return {

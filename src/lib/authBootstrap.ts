@@ -1,6 +1,9 @@
-interface AuthBootstrapHint {
+import type { OnboardingPlanSeed } from "../coaching/contracts";
+
+export interface AuthBootstrapHint {
   name?: string;
   email?: string;
+  planSeed?: OnboardingPlanSeed;
 }
 
 type RuntimeGlobals = typeof globalThis & {
@@ -20,6 +23,10 @@ export function consumeAuthBootstrapHint() {
   const hint = globals.__LIFEPULSE_AUTH_BOOTSTRAP__;
   delete globals.__LIFEPULSE_AUTH_BOOTSTRAP__;
   return hint;
+}
+
+export function peekAuthBootstrapHint() {
+  return getGlobals().__LIFEPULSE_AUTH_BOOTSTRAP__;
 }
 
 export function clearAuthBootstrapHint() {

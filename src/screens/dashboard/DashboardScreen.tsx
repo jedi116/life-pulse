@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { useRefreshFeedback } from "../../hooks/useRefreshFeedback";
-import { IncompleteBanner } from "../../components/dashboard/IncompleteBanner";
+import type { CoachFocusItem } from "../../coaching/contracts";
+import { CoachCard } from "../../components/dashboard/CoachCard";
 import { LifeScoreCard } from "../../components/dashboard/LifeScoreCard";
 import { ModuleCard } from "../../components/dashboard/ModuleCard";
 import { QuickLogSheet } from "../../components/dashboard/QuickLogSheet";
@@ -15,9 +16,9 @@ import { StreakMilestoneModal } from "../../components/dashboard/StreakMilestone
 import { ScreenShell } from "../../components/common/ScreenShell";
 import { SegmentedControl } from "../../components/common/SegmentedControl";
 import { STORAGE_KEYS } from "../../lib/constants";
-import { typography } from "../../lib/typography";
 import { formatHeaderDate, getGreeting, getTodayKey } from "../../lib/dateUtils";
 import { testIds } from "../../lib/testIds";
+import { typography } from "../../lib/typography";
 import { triggerImpactHaptic, triggerNotificationHaptic } from "../../services/haptics";
 import { useAppContext } from "../../contexts/AppContext";
 import type { DashboardStackParamList } from "../../types/navigation";
@@ -25,7 +26,7 @@ import type { DashboardStackParamList } from "../../types/navigation";
 type Props = NativeStackScreenProps<DashboardStackParamList, "Dashboard">;
 
 export function DashboardScreen({ navigation }: Props) {
-  const { user, getDashboardData, quickLog } = useAppContext();
+  const { user, goals, coachProposals, getDashboardData, getCoachSnapshot, quickLog } = useAppContext();
   const palette = useAppTheme();
   const insets = useSafeAreaInsets();
   const [cadence, setCadence] = useState<"daily" | "weekly">(user?.settings.defaultView ?? "daily");
@@ -44,11 +45,15 @@ export function DashboardScreen({ navigation }: Props) {
           boxShadow: `0px 4px 16px ${palette.shadow}`
         }
       : undefined;
-  const currentHour = new Date().getHours();
-  const incompleteCount = snapshot.incompleteModules.length;
-  const nudgeStartHour = user?.settings.nudgeStartHour ?? 18;
-  const showNudge = incompleteCount > 0 && currentHour >= nudgeStartHour;
-  const isLateNudge = currentHour >= 22;
+  const coachSnapshot = getCoachSnapshot(todayKey);
+  const activeGoals = useMemo(
+    () => goals.filter((goal) => goal.status === "active").sort((left, right) => left.priority - right.priority).slice(0, 3),
+    [goals]
+  );
+  const pendingProposal = useMemo(
+    () => coachProposals.find((proposal) => proposal.status === "pending") ?? null,
+    [coachProposals]
+  );
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEYS.streakCelebrations)
@@ -122,10 +127,47 @@ export function DashboardScreen({ navigation }: Props) {
     });
   };
 
+  const goToCoach = (goalId?: string) => {
+    parentNavigation?.navigate("CoachTab", goalId ? {
+      screen: "GoalDetail",
+      params: { goalId }
+    } : {
+      screen: "Coach"
+    });
+  };
+
   const openQuickLog = (moduleId?: string) => {
     void triggerImpactHaptic("medium");
     setQuickLogModuleId(moduleId ?? snapshot.modules[0]?.module.id);
     setQuickLogVisible(true);
+  };
+
+  const handleCoachAction = (item: CoachFocusItem) => {
+    void triggerImpactHaptic("light");
+
+    switch (item.action.type) {
+      case "open_quick_log":
+        openQuickLog(item.action.moduleId);
+        break;
+      case "open_log":
+        goToLog(item.action.moduleId);
+        break;
+      case "open_goal":
+        if (item.action.goalId) {
+          goToCoach(item.action.goalId);
+        }
+        break;
+      case "review_proposal":
+      case "open_coach":
+        goToCoach();
+        break;
+      case "open_module":
+      default:
+        if (item.action.moduleId) {
+          navigation.navigate("ModuleDetail", { moduleId: item.action.moduleId });
+        }
+        break;
+    }
   };
 
   const greeting = useMemo(
@@ -150,6 +192,66 @@ export function DashboardScreen({ navigation }: Props) {
         onRefresh={onRefresh}
         refreshLabel="Refreshing today’s pulse"
       >
+        {pendingProposal ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => goToCoach()}
+            style={[
+              styles.bannerCard,
+              {
+                backgroundColor: palette.secondarySubtle,
+                borderColor: palette.border
+              }
+            ]}
+          >
+            <Text style={[styles.bannerEyebrow, { color: palette.secondaryText }]}>Coach proposal waiting</Text>
+            <Text style={[styles.bannerTitle, { color: palette.text }]}>{pendingProposal.title}</Text>
+            <Text style={[styles.bannerBody, { color: palette.textMuted }]}>{pendingProposal.summary}</Text>
+          </Pressable>
+        ) : null}
+
+        <CoachCard snapshot={coachSnapshot} onAction={handleCoachAction} />
+
+        {activeGoals.length > 0 ? (
+          <View style={[styles.goalPanel, { backgroundColor: palette.card, borderColor: palette.border }]}>
+            <View style={styles.goalPanelHeader}>
+              <View style={styles.goalPanelCopy}>
+                <Text style={[styles.goalPanelEyebrow, { color: palette.primaryText }]}>Active goals</Text>
+                <Text style={[styles.goalPanelTitle, { color: palette.text }]}>Your top priorities</Text>
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => goToCoach()}>
+                <Text style={[styles.goalPanelLink, { color: palette.primary }]}>Open coach</Text>
+              </Pressable>
+            </View>
+            {activeGoals.map((goal) => (
+              <Pressable
+                key={goal.id}
+                accessibilityRole="button"
+                onPress={() => goToCoach(goal.id)}
+                style={[styles.goalRow, { borderColor: palette.border }]}
+              >
+                <View style={styles.goalRowCopy}>
+                  <Text style={[styles.goalRowTitle, { color: palette.text }]}>{goal.icon} {goal.title}</Text>
+                  <Text style={[styles.goalRowMeta, { color: palette.textMuted }]}>
+                    {goal.progressLabel ?? `${Math.round(goal.progressPercent)}% moving`}
+                  </Text>
+                </View>
+                <View style={[styles.goalRowTrack, { backgroundColor: palette.border }]}>
+                  <View
+                    style={[
+                      styles.goalRowFill,
+                      {
+                        width: `${Math.max(6, Math.min(100, goal.progressPercent))}%`,
+                        backgroundColor: palette.primary
+                      }
+                    ]}
+                  />
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
         <LifeScoreCard
           score={snapshot.lifeScore}
           trend={snapshot.trend}
@@ -167,28 +269,6 @@ export function DashboardScreen({ navigation }: Props) {
           onChange={setCadence}
           testIDPrefix="seg.dashboard.cadence"
         />
-
-        {showNudge ? (
-          <IncompleteBanner
-            count={incompleteCount}
-            module={snapshot.incompleteModules[0]}
-            onPress={() => openQuickLog(snapshot.incompleteModules[0]?.id)}
-            title={
-              isLateNudge
-                ? `${Math.max(1, 24 - currentHour)} hours left to log today`
-                : `${incompleteCount} modules need logging`
-            }
-            subtitle={
-              isLateNudge
-                ? "Close the loop before the day rolls over."
-                : "A quick pulse check now keeps tomorrow lighter."
-            }
-          />
-        ) : incompleteCount === 0 ? (
-          <View style={[styles.doneChip, { backgroundColor: palette.successSubtle, borderColor: palette.success }]}>
-            <Text style={[styles.doneLabel, { color: palette.success }]}>All done for today</Text>
-          </View>
-        ) : null}
 
         {snapshot.modules.map((moduleData, index) => {
           const animation = cardAnimations.current[index] ?? new Animated.Value(1);
@@ -272,15 +352,72 @@ const styles = StyleSheet.create({
   container: {
     flex: 1
   },
-  doneChip: {
-    borderRadius: 18,
+  bannerCard: {
+    borderRadius: 22,
     borderWidth: 1,
-    alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 10
+    padding: 16,
+    gap: 6
   },
-  doneLabel: {
+  bannerEyebrow: {
+    ...typography.chip,
+    textTransform: "uppercase",
+    letterSpacing: 0.6
+  },
+  bannerTitle: {
+    ...typography.cardTitle
+  },
+  bannerBody: {
+    ...typography.body
+  },
+  goalPanel: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10
+  },
+  goalPanelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12
+  },
+  goalPanelCopy: {
+    flex: 1,
+    gap: 2
+  },
+  goalPanelEyebrow: {
+    ...typography.chip,
+    textTransform: "uppercase",
+    letterSpacing: 0.6
+  },
+  goalPanelTitle: {
+    ...typography.sectionTitle
+  },
+  goalPanelLink: {
+    ...typography.secondaryStrong
+  },
+  goalRow: {
+    borderTopWidth: 1,
+    paddingTop: 10,
+    gap: 8
+  },
+  goalRowCopy: {
+    gap: 2
+  },
+  goalRowTitle: {
     ...typography.bodyStrong
+  },
+  goalRowMeta: {
+    ...typography.secondary
+  },
+  goalRowTrack: {
+    height: 8,
+    borderRadius: 999,
+    overflow: "hidden"
+  },
+  goalRowFill: {
+    height: "100%",
+    borderRadius: 999
   },
   fab: {
     position: "absolute",

@@ -21,6 +21,17 @@ export type ActiveThemeName = "warm_paper" | "warm_espresso" | "neon_minimal";
 export type SaveState = "idle" | "saving" | "saved" | "offline";
 export type OfflineStatus = "pending" | "syncing" | "failed";
 export type AppPeriod = "week" | "month" | "quarter" | "year";
+export type LifeArea =
+  | "body_fitness"
+  | "learn_grow"
+  | "faith_spiritual"
+  | "money_finances"
+  | "mental_wellness"
+  | "career_work"
+  | "relationships"
+  | "custom";
+export type GoalType = "target" | "consistency" | "journey";
+export type GoalStatus = "active" | "achieved" | "paused" | "abandoned";
 
 export type FieldValue = number | boolean | string | string[] | null | undefined;
 
@@ -144,6 +155,42 @@ export interface AppUser {
   timezone: string;
   createdAt: string;
   settings: UserSettings;
+}
+
+export interface GoalRecord {
+  id: string;
+  userId: string;
+  title: string;
+  lifeArea: LifeArea;
+  icon: string;
+  type: GoalType;
+  targetMetric?: string;
+  targetValue?: number;
+  startingValue?: number;
+  consistencyMetric?: string;
+  consistencyTarget?: number;
+  deadline?: string;
+  priority: number;
+  status: GoalStatus;
+  moduleId?: string;
+  context?: string;
+  commitmentLevel?: string;
+  progressPercent: number;
+  progressLabel?: string;
+  createdAt: string;
+  achievedAt?: string;
+  updatedAt: string;
+}
+
+export interface GoalMilestoneRecord {
+  id: string;
+  goalId: string;
+  userId: string;
+  title: string;
+  targetValue: number;
+  achieved: boolean;
+  achievedAt?: string;
+  sortOrder: number;
 }
 
 export interface OfflineQueueItem {

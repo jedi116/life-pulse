@@ -11,6 +11,11 @@ export type DashboardStackParamList = {
   ModuleDetail: { moduleId: string };
 };
 
+export type CoachStackParamList = {
+  Coach: undefined;
+  GoalDetail: { goalId: string };
+};
+
 export type LogStackParamList = {
   Log: { moduleId?: string; date?: string } | undefined;
 };
@@ -38,6 +43,7 @@ export type SettingsStackParamList = {
 
 export type MainTabParamList = {
   DashboardTab: NavigatorScreenParams<DashboardStackParamList>;
+  CoachTab: NavigatorScreenParams<CoachStackParamList>;
   LogTab: NavigatorScreenParams<LogStackParamList>;
   TrendsTab: NavigatorScreenParams<TrendsStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;

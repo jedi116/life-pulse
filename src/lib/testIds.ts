@@ -38,6 +38,8 @@ export const testIds = {
     authSignIn: "screen.auth.sign_in",
     authSignUp: "screen.auth.sign_up",
     dashboard: "screen.dashboard",
+    coach: "screen.coach",
+    goalDetail: "screen.coach.goal_detail",
     moduleDetail: "screen.dashboard.module_detail",
     log: "screen.log.daily",
     trends: "screen.trends",
@@ -53,6 +55,7 @@ export const testIds = {
   },
   tabs: {
     dashboard: "tab.dashboard",
+    coach: "tab.coach",
     log: "tab.log",
     trends: "tab.trends",
     settings: "tab.settings"
@@ -77,6 +80,8 @@ export const testIds = {
     apple: "button.auth.apple"
   },
   dashboard: {
+    coachCard: "card.dashboard.coach",
+    coachFocusItem: (module: ModuleLike) => makeTestId("card.dashboard.coach.focus", getModuleSlug(module)),
     lifeScore: "card.dashboard.life_score",
     quickLogFab: "button.dashboard.quick_log_fab",
     quickLogSheet: "sheet.dashboard.quick_log",

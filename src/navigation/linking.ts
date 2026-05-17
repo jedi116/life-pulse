@@ -4,6 +4,12 @@ export const linking = {
     screens: {
       Main: {
         screens: {
+          CoachTab: {
+            screens: {
+              Coach: "coach",
+              GoalDetail: "coach/goals/:goalId"
+            }
+          },
           LogTab: {
             screens: {
               Log: "log/:moduleId?"
@@ -14,4 +20,3 @@ export const linking = {
     }
   }
 };
-

@@ -1,9 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+import { ensureUserCoachState } from "./helpers/coachState";
 import { getCurrentIdentity, getCurrentUserRecord } from "./helpers/currentUser";
-import { resolveUserDefaults, seedDefaultModules } from "./helpers/modules";
-import { partialUserSettingsValidator } from "./helpers/validators";
+import { resolveUserDefaults } from "./helpers/modules";
+import { onboardingPlanSeedValidator, partialUserSettingsValidator } from "./helpers/validators";
 
 function resolveName(name: string | undefined, fallbackEmail: string | undefined) {
   return name?.trim() || fallbackEmail?.split("@")[0] || "LifePulse User";
@@ -28,7 +29,8 @@ export const ensureCurrent = mutation({
   args: {
     name: v.optional(v.string()),
     email: v.optional(v.string()),
-    timezone: v.optional(v.string())
+    timezone: v.optional(v.string()),
+    planSeed: v.optional(onboardingPlanSeedValidator)
   },
   handler: async (ctx, args) => {
     const identity = await getCurrentIdentity(ctx);
@@ -48,6 +50,7 @@ export const ensureCurrent = mutation({
         timezone
       });
 
+      await ensureUserCoachState(ctx, existing._id, args.planSeed ?? null);
       return ctx.db.get(existing._id);
     }
 
@@ -60,7 +63,7 @@ export const ensureCurrent = mutation({
       settings: resolveUserDefaults()
     });
 
-    await seedDefaultModules(ctx, userId);
+    await ensureUserCoachState(ctx, userId, args.planSeed ?? null);
     return ctx.db.get(userId);
   }
 });

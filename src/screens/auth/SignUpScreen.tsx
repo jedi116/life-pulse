@@ -8,9 +8,10 @@ import { PasswordChecklist } from "../../components/auth/PasswordChecklist";
 import { BrandLogo } from "../../components/common/BrandLogo";
 import { ScreenShell } from "../../components/common/ScreenShell";
 import { AppTextField } from "../../components/common/TextField";
+import { useAppContext } from "../../contexts/AppContext";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { useAuth } from "../../hooks/useAuth";
-import { clearAuthBootstrapHint, setAuthBootstrapHint } from "../../lib/authBootstrap";
+import { clearAuthBootstrapHint, peekAuthBootstrapHint, setAuthBootstrapHint } from "../../lib/authBootstrap";
 import { isLiveBackendEnabled } from "../../lib/runtimeConfig";
 import { testIds } from "../../lib/testIds";
 import { typography } from "../../lib/typography";
@@ -131,8 +132,10 @@ function getPendingSignUpRequirements(
 function LocalSignUpScreen({ navigation }: Props) {
   const palette = useAppTheme();
   const { signUp } = useAuth();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const { startOnboardingPlan, acceptPlanDraft } = useAppContext();
+  const pendingHint = peekAuthBootstrapHint();
+  const [name, setName] = useState(pendingHint?.name ?? "");
+  const [email, setEmail] = useState(pendingHint?.email ?? "");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -140,6 +143,11 @@ function LocalSignUpScreen({ navigation }: Props) {
     try {
       setAuthError(null);
       await signUp(name.trim() || "LifePulse User", email.trim(), password);
+      if (pendingHint?.planSeed) {
+        const plan = await startOnboardingPlan(pendingHint.planSeed, "onboarding");
+        await acceptPlanDraft(plan.id);
+      }
+      clearAuthBootstrapHint();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Try again.";
       setAuthError(message);
@@ -181,8 +189,9 @@ function LocalSignUpScreen({ navigation }: Props) {
 function LiveSignUpScreen({ navigation }: Props) {
   const palette = useAppTheme();
   const { signUp, fetchStatus } = useSignUp();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const pendingHint = peekAuthBootstrapHint();
+  const [name, setName] = useState(pendingHint?.name ?? "");
+  const [email, setEmail] = useState(pendingHint?.email ?? "");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
@@ -269,7 +278,8 @@ function LiveSignUpScreen({ navigation }: Props) {
       const { firstName, lastName } = splitFullName(trimmedName);
       setAuthBootstrapHint({
         name: trimmedName || "LifePulse User",
-        email: trimmedEmail
+        email: trimmedEmail,
+        planSeed: pendingHint?.planSeed
       });
 
       if ((needsFirstName && firstName) || (needsLastName && lastName)) {

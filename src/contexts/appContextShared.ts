@@ -1,10 +1,24 @@
 import React, { createContext } from "react";
 
 import type {
+  CoachGoalDraft,
+  CoachMemorySnapshot,
+  CoachPlanDraft,
+  CoachProposal,
+  CoachSnapshot,
+  CoachThreadMessage,
+  CoachThreadRecord,
+  OnboardingPlanSeed,
+  WeeklyRetroOutput
+} from "../coaching/contracts";
+import { emptyCoachSnapshot, emptyWeeklyRetro } from "../coaching/contracts";
+import type {
   AppUser,
   DashboardSnapshot,
   EntryRecord,
   EntryValue,
+  GoalMilestoneRecord,
+  GoalRecord,
   ImportFile,
   ModuleConfig,
   ModuleDraft,
@@ -20,7 +34,13 @@ export interface AppContextValue {
   user: AppUser | null;
   modules: ModuleConfig[];
   entries: EntryRecord[];
+  goals: GoalRecord[];
   offlineQueue: OfflineQueueItem[];
+  coachThread: CoachThreadRecord | null;
+  coachMessages: CoachThreadMessage[];
+  coachProposals: CoachProposal[];
+  coachPlanDrafts: CoachPlanDraft[];
+  coachMemory: CoachMemorySnapshot | null;
   signIn: (email: string, password?: string) => Promise<void>;
   signUp: (name: string, email: string, password?: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -35,8 +55,23 @@ export interface AppContextValue {
   toggleModuleActive: (moduleId: string, isActive: boolean) => Promise<void>;
   deleteModule: (moduleId: string, hardDelete?: boolean) => Promise<void>;
   importModules: (payload: ImportFile, replaceExisting?: boolean) => Promise<void>;
+  createGoal: (draft: CoachGoalDraft) => Promise<void>;
+  updateGoal: (goalId: string, updates: Partial<GoalRecord>) => Promise<void>;
+  reorderGoals: (orderedIds: string[]) => Promise<void>;
+  getGoalMilestones: (goalId: string) => GoalMilestoneRecord[];
   drainOfflineQueue: () => void;
   getDashboardData: (cadence: "daily" | "weekly", date?: string) => DashboardSnapshot;
+  getCoachSnapshot: (date?: string) => CoachSnapshot;
+  getWeeklyRetro: (date?: string) => WeeklyRetroOutput;
+  refreshCoachSnapshot: (date?: string, force?: boolean) => Promise<void>;
+  refreshDailyPulse: (date?: string, force?: boolean) => Promise<void>;
+  refreshWeeklyRetro: (date?: string, force?: boolean) => Promise<void>;
+  ensureCoachWorkspace: () => Promise<void>;
+  sendCoachMessage: (message: string, date?: string) => Promise<void>;
+  applyCoachProposal: (proposalId: string) => Promise<void>;
+  rejectCoachProposal: (proposalId: string) => Promise<void>;
+  startOnboardingPlan: (seed: OnboardingPlanSeed, origin?: "onboarding" | "replan") => Promise<CoachPlanDraft>;
+  acceptPlanDraft: (planDraftId: string) => Promise<void>;
   getModuleTrendData: (moduleId: string, cadence: "daily" | "weekly", startDate: string, endDate: string) => TrendPoint[];
   getLifeTrendData: (cadence: "daily" | "weekly", startDate: string, endDate: string) => TrendPoint[];
   getFieldTrendData: (
@@ -63,7 +98,13 @@ export const AppContext = createContext<AppContextValue>({
   user: null,
   modules: [],
   entries: [],
+  goals: [],
   offlineQueue: [],
+  coachThread: null,
+  coachMessages: [],
+  coachProposals: [],
+  coachPlanDrafts: [],
+  coachMemory: null,
   signIn: async () => undefined,
   signUp: async () => undefined,
   signOut: async () => undefined,
@@ -78,8 +119,32 @@ export const AppContext = createContext<AppContextValue>({
   toggleModuleActive: async () => undefined,
   deleteModule: async () => undefined,
   importModules: async () => undefined,
+  createGoal: async () => undefined,
+  updateGoal: async () => undefined,
+  reorderGoals: async () => undefined,
+  getGoalMilestones: () => [],
   drainOfflineQueue: () => undefined,
   getDashboardData: () => emptyDashboardSnapshot,
+  getCoachSnapshot: () => emptyCoachSnapshot,
+  getWeeklyRetro: () => emptyWeeklyRetro,
+  refreshCoachSnapshot: async () => undefined,
+  refreshDailyPulse: async () => undefined,
+  refreshWeeklyRetro: async () => undefined,
+  ensureCoachWorkspace: async () => undefined,
+  sendCoachMessage: async () => undefined,
+  applyCoachProposal: async () => undefined,
+  rejectCoachProposal: async () => undefined,
+  startOnboardingPlan: async () => ({
+    id: "plan_unavailable",
+    origin: "onboarding",
+    status: "draft",
+    title: "Plan unavailable",
+    summary: "The coach planning layer is not ready yet.",
+    modules: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }),
+  acceptPlanDraft: async () => undefined,
   getModuleTrendData: () => [],
   getLifeTrendData: () => [],
   getFieldTrendData: () => [],

@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 import { getCurrentUserRecord } from "./helpers/currentUser";
+import { refreshGoalProgressForModule } from "./helpers/goalProgress";
 import { computeModuleCompletion, mergeEntryValues } from "./helpers/modules";
 import { entryValueValidator } from "./helpers/validators";
 
@@ -51,6 +52,7 @@ export const upsertEntry = mutation({
         updatedAt: now
       });
 
+      await refreshGoalProgressForModule(ctx, user._id, module._id, args.date);
       return ctx.db.get(existing._id);
     }
 
@@ -64,6 +66,7 @@ export const upsertEntry = mutation({
       updatedAt: now
     });
 
+    await refreshGoalProgressForModule(ctx, user._id, module._id, args.date);
     return ctx.db.get(entryId);
   }
 });

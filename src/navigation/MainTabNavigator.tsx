@@ -1,10 +1,11 @@
 import React from "react";
-import { Home, PlusCircle, Settings, TrendingUp } from "@tamagui/lucide-icons";
+import { Bot, Home, PlusCircle, Settings, TrendingUp } from "@tamagui/lucide-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "../hooks/useAppTheme";
 import { testIds } from "../lib/testIds";
+import { CoachStack } from "./CoachStack";
 import { DashboardStack } from "./DashboardStack";
 import { LogStack } from "./LogStack";
 import { TrendsStack } from "./TrendsStack";
@@ -48,6 +49,15 @@ export function MainTabNavigator() {
           title: "Home",
           tabBarButtonTestID: testIds.tabs.dashboard,
           tabBarIcon: ({ color }) => <Home color={color} size={22} />
+        }}
+      />
+      <Tab.Screen
+        name="CoachTab"
+        component={CoachStack}
+        options={{
+          title: "Coach",
+          tabBarButtonTestID: testIds.tabs.coach,
+          tabBarIcon: ({ color }) => <Bot color={color} size={22} />
         }}
       />
       <Tab.Screen
